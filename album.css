@@ -1299,9 +1299,10 @@ h3 {
 }
 .qr-img {
   display: block;
-  width: 147px;
-  height: 147px;
-  image-rendering: crisp-edges;
+  width: 180px;
+  height: auto;
+  aspect-ratio: 1;
+  max-width: 100%;
 }
 .qr-label {
   font-size: 11px;
