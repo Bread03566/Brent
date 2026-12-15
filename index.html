@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf7ef">
+  <title>One Little Year · Brent Raven C. Gutlay</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="album.css">
+  <script defer src="photos.js"></script>
+  <script defer src="album.js"></script>
+</head>
+<body>
+  <main>
+    <section id="album" aria-label="Brent’s first birthday photo album">
+      <div class="stage">
+        <header class="masthead">
+          <a class="brand" href="#album"><i class="flower" aria-hidden="true">✳</i> One Little Year</a>
+          <a class="party-link" href="#party">Party details <span aria-hidden="true">↗</span></a>
+        </header>
+        <div class="window">
+          <div class="cover">
+            <div class="cover-type">
+              <p class="eyebrow"><span class="small-rule"></span> A first birthday</p>
+              <h1>Brent Raven <br>C. Gutlay<br><em>is turning one.</em></h1>
+              <a class="scroll-link" href="#photographs"><span class="circle" aria-hidden="true">↓</span>Scroll through my first year</a>
+            </div>
+            <div class="print-wrap">
+              <figure class="print">
+                <img src="photos/brent-34.webp" srcset="photos/brent-34-small.webp 800w, photos/brent-34.webp 1920w" sizes="(max-width: 720px) 84vw, 45vw" fetchpriority="high" alt="Brent in a blue shirt and backwards cap, peeking over a white block.">
+              </figure>
+              <span class="seal" aria-hidden="true"><i>1</i></span>
+            </div>
+          </div>
+          <div class="frames" aria-hidden="true"></div>
+        </div>
+        <div class="folio" aria-hidden="true">
+          <span class="folio-label">Photo album</span><span class="line"><i></i></span>
+          <span class="counter"><span class="digits"><span>01</span><span>02</span></span><span class="slash">/</span><span id="total">39</span></span>
+        </div>
+      </div>
+      <div id="photographs" tabindex="-1"></div>
+      <ol class="photo-descriptions" aria-label="Photographs in album order" hidden></ol>
+    </section>
+    <section id="party" tabindex="-1" aria-labelledby="invite-title">
+      <div class="invitation">
+        <p class="eyebrow"><span class="small-rule"></span> Birthday invitation</p>
+        <h2 id="invite-title">Celebrate<br>with <em>Brent.</em></h2>
+        <p class="event-date"><time datetime="2026-12-19">Saturday, December 19, 2026</time></p>
+        <dl><div><dt>9:00 AM</dt><dd>St. Isidore Parish</dd></div><div><dt>11:00 AM</dt><dd>Coffe Press</dd></div></dl>
+        <a class="rsvp" href="/rsvp">RSVP <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
