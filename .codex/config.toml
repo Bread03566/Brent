@@ -1,0 +1,73 @@
+# Project-local ECC agent roles. Inherit the current model and permissions.
+
+[agents.ecc_architect]
+description = "ECC architect specialist; use when requested or relevant to the task."
+config_file = "agents/ecc-architect.toml"
+
+[agents.ecc_build_error_resolver]
+description = "ECC build-error-resolver specialist; use when requested or relevant to the task."
+config_file = "agents/ecc-build-error-resolver.toml"
+
+[agents.ecc_chief_of_staff]
+description = "ECC chief-of-staff specialist; use when requested or relevant to the task."
+config_file = "agents/ecc-chief-of-staff.toml"
+
+[agents.ecc_code_reviewer]
+description = "ECC code-reviewer specialist; use when requested or relevant to the task."
+config_file = "agents/ecc-code-reviewer.toml"
+
+[agents.ecc_database_reviewer]
+description = "ECC database-reviewer specialist; use when requested or relevant to the task."
+config_file = "agents/ecc-database-reviewer.toml"
+
+[agents.ecc_doc_updater]
+description = "ECC doc-updater specialist; use when requested or relevant to the task."
+config_file = "agents/ecc-doc-updater.toml"
+
+[agents.ecc_e2e_runner]
+description = "ECC e2e-runner specialist; use when requested or relevant to the task."
+config_file = "agents/ecc-e2e-runner.toml"
+
+[agents.ecc_go_build_resolver]
+description = "ECC go-build-resolver specialist; use when requested or relevant to the task."
+config_file = "agents/ecc-go-build-resolver.toml"
+
+[agents.ecc_go_reviewer]
+description = "ECC go-reviewer specialist; use when requested or relevant to the task."
+config_file = "agents/ecc-go-reviewer.toml"
+
+[agents.ecc_harness_optimizer]
+description = "ECC harness-optimizer specialist; use when requested or relevant to the task."
+config_file = "agents/ecc-harness-optimizer.toml"
+
+[agents.ecc_kotlin_build_resolver]
+description = "ECC kotlin-build-resolver specialist; use when requested or relevant to the task."
+config_file = "agents/ecc-kotlin-build-resolver.toml"
+
+[agents.ecc_kotlin_reviewer]
+description = "ECC kotlin-reviewer specialist; use when requested or relevant to the task."
+config_file = "agents/ecc-kotlin-reviewer.toml"
+
+[agents.ecc_loop_operator]
+description = "ECC loop-operator specialist; use when requested or relevant to the task."
+config_file = "agents/ecc-loop-operator.toml"
+
+[agents.ecc_planner]
+description = "ECC planner specialist; use when requested or relevant to the task."
+config_file = "agents/ecc-planner.toml"
+
+[agents.ecc_python_reviewer]
+description = "ECC python-reviewer specialist; use when requested or relevant to the task."
+config_file = "agents/ecc-python-reviewer.toml"
+
+[agents.ecc_refactor_cleaner]
+description = "ECC refactor-cleaner specialist; use when requested or relevant to the task."
+config_file = "agents/ecc-refactor-cleaner.toml"
+
+[agents.ecc_security_reviewer]
+description = "ECC security-reviewer specialist; use when requested or relevant to the task."
+config_file = "agents/ecc-security-reviewer.toml"
+
+[agents.ecc_tdd_guide]
+description = "ECC tdd-guide specialist; use when requested or relevant to the task."
+config_file = "agents/ecc-tdd-guide.toml"
