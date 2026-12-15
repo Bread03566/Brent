@@ -9,6 +9,8 @@ const publicFiles = new Map([
   ['/album.css', ['album.css', 'text/css; charset=utf-8']],
   ['/album.js', ['album.js', 'text/javascript; charset=utf-8']],
   ['/photos.js', ['photos.js', 'text/javascript; charset=utf-8']],
+  ['/qr-church.svg', ['qr-church.svg', 'image/svg+xml; charset=utf-8']],
+  ['/qr-reception.svg', ['qr-reception.svg', 'image/svg+xml; charset=utf-8']],
 ]);
 const root = new URL('./', import.meta.url);
 const schema = await readFile(new URL('birthday-rsvp-99556/drizzle/0000_replies.sql', root), 'utf8');

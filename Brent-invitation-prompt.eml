@@ -1,0 +1,28 @@
+X-Unsent: 1
+To: bernadetteirah.canzana04@gmail.com
+Subject: Website prompt for Brent Raven's Holy Christening and first birthday
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Hi Bernadette,
+
+Here is the prompt you can paste into the website builder.
+
+Update Brent Raven’s existing photo album and invitation for his Holy Christening and first birthday. Use the family’s photos, the existing vanilla JavaScript architecture, and Brent’s section of the Canva invitation at https://hedgehog-pf7frh.canva.link/brent-raven. Give guests an RSVP shortcut and an Event details link on the opening screen so they can find the essentials without scrolling through all 39 photos.
+
+1. Open with one portrait framed like a printed photograph. Reveal it once with a soft vertical wipe while Brent’s name stays still. As guests scroll, alternate compositions. Let two candid photos settle into a facing-page spread with a slight stagger. Let a full-width portrait hold still as its caption passes underneath. In a gallery guests control, crossfade only when they choose the next photo. Keep the rest of the album quiet. Preserve photo order, faces, and natural scrolling.
+
+2. After the opening photos, show a live countdown to Saturday, December 19, 2026 at 9:00 AM in Asia/Manila. Use fixed-width digits so the layout stays steady. At the ceremony start, replace the timer with “Today is Brent’s big day!” After the event date, show a thank-you message.
+
+3. Present the day as two stops on a timeline. At 9:00 AM, Holy Christening at St. Isidore Parish, Lucena City. At 11:00 AM, reception at Coffee Press. As each stop enters view, draw the short line beside it. Keep the time, place and QR code still. Use the corresponding church and reception QR codes from Canva and put an “Open church map” or “Open reception map” link beside each, using the destination decoded from that code. Verify both destinations before publishing.
+
+4. Introduce the godparents with “Thank you for standing with us in faith and love.” Show Ninong and Ninang side by side on desktop and stacked on phones. Preserve the invitation’s spelling and order.
+Ninong — Benedict Ian Canzana, Arwin Sanchez, Joel Villabrosa, Reynier Jordan, Donald Jake Valencia, Don Rosco Ardiente, Daryl Hutalla, Jonathan Tamayo, John Nicanor Rustan Roman, Jerahmeel Pablo, Avonnel Liwanagan.
+Ninang — Maria Fe Villegas, Bona Precious Ramos, Veronica Eizel Villafuerte, Princess Dee Maniquez.
+
+5. Set the gift guide as a short note from the family. “Your presence is all we ask! If you’d like to give a gift, a contribution to Brent Raven’s savings would be warmly appreciated.” Follow it with the semi-casual dress code. Show three fabric-like swatches labeled White, Sky Blue and Beige. Keep both notes visible at a glance.
+
+6. Close with a reply card styled like stationery. Pair a small portrait with “Will you join us for Brent’s special day?” and a prominent “RSVP for Brent’s celebration” button linked to the existing /rsvp route. Carry the same typography and colors into the form. Preserve its fields and submission flow. Give the button clear focus and pressed states, retain answers if submission fails, and show a personal thank-you once a reply is saved.
+
+Use short, one-time entrances and reserve movement for moments that help guests follow the story or see the result of a tap. Honor reduced-motion preferences with a fully readable static layout. Test on a phone and desktop, including keyboard navigation, countdown rollover, QR scanning, map links, and RSVP success and error states.
