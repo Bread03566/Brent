@@ -753,9 +753,9 @@ h3 {
 .gallery-layer.is-active { opacity: 1 }
 
 .gallery-controls {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 14px;
   margin-top: 18px;
 }
@@ -766,6 +766,7 @@ h3 {
   min-width: 118px;
 }
 .gallery-caption {
+  flex: 1;
   font: italic clamp(14px, 1.4vw, 16px)/1.35 var(--serif);
   color: var(--ink-soft);
   text-align: center;
@@ -906,6 +907,7 @@ h3 {
 @media (max-width: 600px) {
   .gallery-header { flex-direction: column; align-items: flex-start; gap: 6px }
   .gallery-controls {
+    display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
   }

@@ -233,7 +233,13 @@ function syncGalleryMeta(index, scrollThumb) {
   const photo = photos[index];
   if (!photo) return;
   galleryCurrent.textContent = pad2(index + 1);
-  galleryCaption.textContent = photo.caption || photo.alt;
+  if (photo.caption) {
+    galleryCaption.textContent = photo.caption;
+    galleryCaption.hidden = false;
+  } else {
+    galleryCaption.textContent = '';
+    galleryCaption.hidden = true;
+  }
   for (let i = 0; i < thumbButtons.length; i++) {
     const active = i === index;
     thumbButtons[i].setAttribute('aria-current', active ? 'true' : 'false');

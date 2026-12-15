@@ -68,7 +68,7 @@ header { text-align: center; margin-bottom: 24px }
   height: 100%;
   border-radius: 50%;
   object-fit: cover;
-  object-position: 42% 28%;
+  object-position: 52% 40%;
 }
 .eyebrow {
   display: inline-flex;
@@ -209,7 +209,7 @@ function renderForm({ id, name = '', attending = '', guests = '1', error = '' })
   return `
     <a class="back-link" href="/"><span aria-hidden="true">←</span> Back to Brent’s invitation</a>
     <header>
-      <div class="portrait"><img src="/photos/brent-33-small.webp" alt="Brent Raven smiling and waving"></div>
+      <div class="portrait"><img src="/photos/brent-13-small.webp" alt="Brent Raven laughing and looking toward the camera"></div>
       <p class="eyebrow"><span class="small-rule" aria-hidden="true"></span> Holy Christening &amp; First Birthday</p>
       <h1>Will you join us for Brent’s special day?</h1>
       <p class="subtitle">Saturday, December 19, 2026 · St. Isidore Parish &amp; Coffee Press</p>
@@ -326,7 +326,7 @@ function renderThankYou(name, attending, guests) {
 
   return `
     <header>
-      <div class="portrait"><img src="/photos/brent-33-small.webp" alt="Brent Raven smiling and waving"></div>
+      <div class="portrait"><img src="/photos/brent-13-small.webp" alt="Brent Raven laughing and looking toward the camera"></div>
       <p class="eyebrow"><span class="small-rule" aria-hidden="true"></span> Reply saved</p>
       <h1>${heading}</h1>
     </header>
