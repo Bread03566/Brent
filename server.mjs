@@ -29,7 +29,13 @@ const env = {
 
 async function handle(request) {
   const url = new URL(request.url, 'http://localhost');
-  if (url.pathname === '/rsvp' || url.pathname === '/rsvp/') {
+  if (url.pathname === '/rsvp' || url.pathname === '/rsvp/' || url.pathname === '/rsvp/index.html') {
+    if (request.method === 'GET' || request.method === 'HEAD') {
+      const bytes = await readFile(new URL('rsvp/index.html', root));
+      return new Response(request.method === 'HEAD' ? null : bytes, {
+        headers: { 'content-type': 'text/html; charset=utf-8', 'content-length': String(bytes.length) },
+      });
+    }
     const options = { method: request.method, headers: request.headers };
     if (request.method === 'POST') {
       const chunks = [];

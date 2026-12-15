@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef7fc">
+  <meta name="robots" content="noindex">
+  <title>RSVP · Brent Raven’s Celebration</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --paper: #faf7ef;
+      --card: #fffef9;
+      --ink: #2f332e;
+      --ink-soft: #595e56;
+      --blue: #82bace;
+      --blue-soft: #e6eff0;
+      --blue-ink: #2c5e6d;
+      --rule: #d5d4ca;
+      --serif: Baskerville, "Baskerville Old Face", "Times New Roman", Georgia, serif;
+      --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    * { box-sizing: border-box }
+    [hidden] { display: none !important }
+
+    body {
+      position: relative;
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      overflow-x: clip;
+      background:
+        url("../photos/sky-paper.webp") top center / min(100%, 1440px) auto repeat-y,
+        radial-gradient(ellipse 90% 70% at 15% 22%, rgba(182, 222, 244, 0.42), transparent 62%),
+        radial-gradient(ellipse 85% 70% at 86% 78%, rgba(173, 218, 242, 0.42), transparent 62%),
+        linear-gradient(180deg, #eef7fc 0%, #f8fbfd 50%, #e7f4fb 100%);
+      color: var(--ink);
+      font: 15px/1.55 var(--sans);
+      padding: clamp(18px, 4vw, 40px);
+    }
+
+    .skip-link {
+      position: fixed;
+      left: -9999px;
+      top: 12px;
+      z-index: 40;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      text-decoration: none;
+    }
+    .skip-link:focus { left: 16px }
+
+    /* Dreamy Watercolor Clouds & Golden Stars Backdrop */
+    .rsvp-sky {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .rsvp-sky img {
+      position: absolute;
+      max-width: none;
+      height: auto;
+      user-select: none;
+      pointer-events: none;
+    }
+    .sky-tl {
+      top: -14px;
+      left: clamp(-60px, -2vw, -10px);
+      width: clamp(170px, 24vw, 340px);
+      opacity: 0.72;
+    }
+    .sky-tr {
+      top: clamp(12px, 3vh, 36px);
+      right: clamp(-70px, -2vw, -12px);
+      width: clamp(190px, 26vw, 370px);
+      opacity: 0.88;
+    }
+    .sky-bl {
+      bottom: clamp(-36px, -2vh, -10px);
+      left: clamp(-80px, -4vw, -16px);
+      width: clamp(230px, 33vw, 480px);
+      opacity: 0.94;
+    }
+    .sky-br {
+      bottom: clamp(-42px, -2.5vh, -12px);
+      right: clamp(-90px, -4vw, -18px);
+      width: clamp(230px, 34vw, 500px);
+      transform: scaleX(-1);
+      opacity: 0.94;
+    }
+    .sky-star-1 {
+      top: clamp(72px, 14vh, 130px);
+      left: clamp(18px, 6vw, 96px);
+      width: clamp(28px, 3.2vw, 48px);
+      transform: rotate(-8deg);
+      opacity: 0.92;
+    }
+    .sky-star-2 {
+      top: clamp(120px, 24vh, 210px);
+      right: clamp(20px, 6.5vw, 108px);
+      width: clamp(24px, 2.8vw, 42px);
+      transform: rotate(10deg);
+      opacity: 0.90;
+    }
+    .sky-star-3 {
+      bottom: clamp(78px, 14vh, 140px);
+      left: clamp(26px, 9vw, 130px);
+      width: clamp(22px, 2.5vw, 38px);
+      transform: rotate(14deg);
+      opacity: 0.86;
+    }
+
+    main {
+      position: relative;
+      z-index: 2;
+      width: min(100%, 548px);
+      background: rgba(255, 254, 249, 0.96);
+      border: 1px solid #b8c7c5;
+      outline: 1px solid #b8c7c5;
+      outline-offset: -10px;
+      padding: clamp(28px, 5.5vw, 54px) clamp(22px, 5vw, 48px);
+      box-shadow: 0 20px 46px rgba(47, 51, 46, 0.11), 0 3px 10px rgba(44, 94, 109, 0.08);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 40px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--blue-ink);
+      text-decoration: none;
+      margin-bottom: 12px;
+      transition: transform 160ms var(--ease-out), color 180ms ease;
+    }
+    .back-link span {
+      display: inline-block;
+      transition: transform 180ms var(--ease-out);
+    }
+    .back-link:active { transform: scale(0.97) }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .portrait {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 16px;
+      padding: 4px;
+      border-radius: 50%;
+      background: var(--paper);
+      border: 1.5px solid var(--blue);
+      box-shadow: 0 8px 18px rgba(47, 51, 46, 0.10);
+    }
+    .portrait img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: 52% 40%;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: var(--blue-ink);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      margin: 0;
+    }
+    .small-rule {
+      width: 24px;
+      height: 2px;
+      background: var(--blue);
+      flex: none;
+    }
+    h1 {
+      font: normal clamp(30px, 6vw, 42px)/1.08 var(--serif);
+      letter-spacing: -.03em;
+      margin: 12px 0 10px;
+      color: var(--ink);
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 14.5px;
+    }
+
+    .alert {
+      background: #fdf2ee;
+      border: 1px solid #d9a89a;
+      color: #7c2f1d;
+      padding: 12px 14px;
+      margin: 0 0 20px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .field { margin-bottom: 18px }
+    label, legend {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .04em;
+      color: var(--ink);
+      margin-bottom: 7px;
+    }
+    fieldset {
+      border: 0;
+      margin: 0 0 18px;
+      padding: 0;
+    }
+    .radio-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 48px;
+      padding: 10px 14px;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      font-weight: 500;
+      letter-spacing: 0;
+      margin: 0;
+      cursor: pointer;
+      transition: transform 160ms var(--ease-out), border-color 180ms ease, background-color 180ms ease;
+    }
+    .radio-option:active { transform: scale(0.98) }
+    .radio-option:has(input:checked) {
+      border-color: var(--blue-ink);
+      background: rgba(130, 186, 206, 0.16);
+    }
+    input[type="radio"] {
+      accent-color: var(--blue-ink);
+      width: 17px;
+      height: 17px;
+      margin: 0;
+      flex: none;
+    }
+    input:not([type="radio"]) {
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 13px;
+      font: 15px/1.3 var(--sans);
+      color: var(--ink);
+      background: var(--paper);
+      border: 1px solid #b5b4a9;
+      border-radius: 6px;
+      transition: border-color 180ms ease, background-color 180ms ease;
+    }
+    input:not([type="radio"]):focus {
+      background: #ffffff;
+      border-color: var(--blue-ink);
+    }
+
+    .submit-btn,
+    .return-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5em;
+      width: 100%;
+      min-height: 50px;
+      padding: 13px 22px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--paper);
+      font: 600 15px/1.1 var(--sans);
+      text-decoration: none;
+      cursor: pointer;
+      margin-top: 8px;
+      box-shadow: 0 10px 22px rgba(47, 51, 46, 0.15);
+      transition: transform 160ms var(--ease-out), background-color 180ms ease;
+    }
+    .submit-btn:active,
+    .return-btn:active { transform: scale(0.97) }
+    .submit-btn[disabled] {
+      opacity: 0.68;
+      cursor: progress;
+    }
+
+    .thanks-view {
+      animation: cardSettle 240ms var(--ease-out);
+    }
+    @keyframes cardSettle {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .thanks-note {
+      text-align: center;
+      margin: 0 0 22px;
+      color: var(--ink-soft);
+      font-size: 15.5px;
+    }
+    .thanks-meta {
+      text-align: center;
+      padding: 14px 16px;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      margin: 0 0 22px;
+      font: italic 16px/1.45 var(--serif);
+      color: var(--ink);
+    }
+    .another-btn {
+      display: block;
+      margin: 14px auto 0;
+      min-height: 40px;
+      padding: 8px 14px;
+      border: 0;
+      background: transparent;
+      color: var(--blue-ink);
+      font: 500 13.5px/1.2 var(--sans);
+      cursor: pointer;
+      transition: transform 160ms var(--ease-out), color 180ms ease;
+    }
+    .another-btn:active { transform: scale(0.97) }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    [tabindex="-1"]:focus-visible {
+      outline: 3px solid var(--blue-ink);
+      outline-offset: 4px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .submit-btn:hover,
+      .return-btn:hover { background: var(--blue-ink) }
+      .back-link:hover span { transform: translateX(-2px) }
+      .back-link:hover,
+      .another-btn:hover { text-decoration: underline }
+      .radio-option:hover { border-color: var(--blue-ink) }
+    }
+
+    @media (max-width: 480px) {
+      .radio-group { grid-template-columns: 1fr }
+      .eyebrow { font-size: 9.5px; letter-spacing: .13em }
+      .sky-star-1,
+      .sky-star-2,
+      .sky-star-3 { opacity: 0.72 }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#rsvp-main">Skip to RSVP form</a>
+
+  <div class="rsvp-sky" aria-hidden="true">
+    <img class="sky-tl" src="../photos/sky-cloud-puff.webp" alt="" decoding="async">
+    <img class="sky-tr" src="../photos/sky-cloud-left.webp" alt="" decoding="async">
+    <img class="sky-bl" src="../photos/sky-cloud-bank.webp" alt="" decoding="async">
+    <img class="sky-br" src="../photos/sky-cloud-bank.webp" alt="" decoding="async">
+    <img class="sky-star-1" src="../photos/sky-star-1.webp" alt="" decoding="async">
+    <img class="sky-star-2" src="../photos/sky-star-2.webp" alt="" decoding="async">
+    <img class="sky-star-3" src="../photos/sky-star-2.webp" alt="" decoding="async">
+  </div>
+
+  <main id="rsvp-main">
+    <section id="rsvp-form-view">
+      <a class="back-link" href="../"><span aria-hidden="true">←</span> Back to Brent’s invitation</a>
+      <header>
+        <div class="portrait">
+          <img src="../photos/brent-13-small.webp" width="96" height="96" alt="Brent Raven laughing and looking toward the camera">
+        </div>
+        <p class="eyebrow"><span class="small-rule" aria-hidden="true"></span> Holy Christening &amp; First Birthday</p>
+        <h1>Will you join us for Brent’s special day?</h1>
+        <p class="subtitle">Saturday, December 19, 2026 · St. Isidore Parish &amp; Coffee Press</p>
+      </header>
+
+      <div id="rsvp-alert" class="alert" role="alert" hidden></div>
+
+      <form id="rsvp-form" novalidate>
+        <div class="field">
+          <label for="name">Your name</label>
+          <input id="name" name="name" autocomplete="name" maxlength="100" required>
+        </div>
+
+        <fieldset>
+          <legend>Can you join us?</legend>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="attending" value="yes" required> I’ll be there
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="attending" value="no"> Can’t make it
+            </label>
+          </div>
+        </fieldset>
+
+        <div id="party" class="field">
+          <label for="guests">Guests attending, including you</label>
+          <input id="guests" name="guests" type="number" inputmode="numeric" min="1" max="99" value="1">
+        </div>
+
+        <button type="submit" class="submit-btn" id="submit-btn">Send RSVP</button>
+      </form>
+    </section>
+
+    <section id="rsvp-thanks-view" class="thanks-view" hidden>
+      <header>
+        <div class="portrait">
+          <img src="../photos/brent-13-small.webp" width="96" height="96" alt="Brent Raven laughing and looking toward the camera">
+        </div>
+        <p class="eyebrow"><span class="small-rule" aria-hidden="true"></span> Reply saved</p>
+        <h1 id="thanks-heading" tabindex="-1">Thank you!</h1>
+      </header>
+      <p class="thanks-note" id="thanks-note"></p>
+      <p class="thanks-meta">Saturday, December 19, 2026<br>9:00 AM St. Isidore Parish, Lucena City · 11:00 AM Coffee Press</p>
+      <a class="return-btn" href="../"><span aria-hidden="true">←</span> Back to Brent’s invitation</a>
+      <button type="button" class="another-btn" id="send-another-btn">Send another reply</button>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx1_J-cxC7SMsISh4K8aHtrFp1bX9lFy5aGafwbvJ6SrQ8uKd0XrKcD-tF3_4Ou8FCZWg/exec';
+      const STORAGE_KEY = 'brent-rsvp-draft';
+
+      const formView = document.querySelector('#rsvp-form-view');
+      const thanksView = document.querySelector('#rsvp-thanks-view');
+      const form = document.querySelector('#rsvp-form');
+      const nameInput = document.querySelector('#name');
+      const partyBox = document.querySelector('#party');
+      const guestsInput = document.querySelector('#guests');
+      const alertBox = document.querySelector('#rsvp-alert');
+      const submitBtn = document.querySelector('#submit-btn');
+      const thanksHeading = document.querySelector('#thanks-heading');
+      const thanksNote = document.querySelector('#thanks-note');
+      const anotherBtn = document.querySelector('#send-another-btn');
+
+      function getAttending() {
+        const checked = form.querySelector('input[name="attending"]:checked');
+        return checked ? checked.value : '';
+      }
+
+      function syncParty() {
+        const decline = getAttending() === 'no';
+        partyBox.hidden = decline;
+        guestsInput.disabled = decline;
+      }
+
+      function showError(message) {
+        alertBox.textContent = message;
+        alertBox.hidden = false;
+        alertBox.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+      }
+
+      function clearError() {
+        alertBox.hidden = true;
+        alertBox.textContent = '';
+      }
+
+      function saveDraft() {
+        try {
+          sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+            name: nameInput.value,
+            attending: getAttending(),
+            guests: guestsInput.value,
+          }));
+        } catch {
+          // Ignore private-mode storage restrictions.
+        }
+      }
+
+      function restoreDraft() {
+        try {
+          const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || 'null');
+          if (!saved) return;
+          if (saved.name) nameInput.value = saved.name;
+          if (saved.attending === 'yes' || saved.attending === 'no') {
+            const radio = form.querySelector(`input[name="attending"][value="${saved.attending}"]`);
+            if (radio) radio.checked = true;
+          }
+          if (saved.guests) guestsInput.value = saved.guests;
+        } catch {
+          // Ignore malformed saved state.
+        }
+      }
+
+      function showThankYou(name, attending, guests) {
+        try { sessionStorage.removeItem(STORAGE_KEY); } catch {}
+        thanksHeading.textContent = attending === 'yes' ? `Thank you, ${name}!` : `Thank you, ${name}.`;
+        thanksNote.textContent = attending === 'yes'
+          ? `We’re so glad you can celebrate Brent Raven’s Holy Christening and first birthday with us — we’ve saved your reply for ${guests === 1 ? '1 guest' : `${guests} guests`}.`
+          : 'Thank you for letting our family know. We’ll miss having you with us, and we’re grateful for your love and prayers for Brent Raven as he turns one.';
+        document.title = 'Thank you · Brent Raven’s Celebration';
+        formView.hidden = true;
+        thanksView.hidden = false;
+        thanksHeading.focus({ preventScroll: true });
+      }
+
+      restoreDraft();
+      syncParty();
+
+      form.addEventListener('input', () => {
+        clearError();
+        saveDraft();
+      });
+      form.addEventListener('change', () => {
+        clearError();
+        syncParty();
+        saveDraft();
+      });
+
+      anotherBtn.addEventListener('click', () => {
+        form.reset();
+        guestsInput.value = '1';
+        syncParty();
+        clearError();
+        document.title = 'RSVP · Brent Raven’s Celebration';
+        thanksView.hidden = true;
+        formView.hidden = false;
+        nameInput.focus();
+      });
+
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        clearError();
+
+        const name = nameInput.value.trim();
+        const attending = getAttending();
+        const rawGuests = String(guestsInput.value || '1').trim();
+        const guests = attending === 'no' ? 0 : Number(rawGuests);
+
+        if (!name || name.length > 100) {
+          showError('Please enter your name (up to 100 characters).');
+          nameInput.focus();
+          return;
+        }
+        if (attending !== 'yes' && attending !== 'no') {
+          showError('Please let us know whether you can join us.');
+          form.querySelector('input[name="attending"]')?.focus();
+          return;
+        }
+        if (attending === 'yes' && (!Number.isInteger(guests) || guests < 1 || guests > 99)) {
+          showError('Please enter a party size between 1 and 99 guests.');
+          guestsInput.focus();
+          return;
+        }
+
+        saveDraft();
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending reply…';
+
+        try {
+          const payload = new URLSearchParams();
+          payload.set('name', name);
+          payload.set('attending', attending);
+          payload.set('guests', String(guests));
+
+          const response = await fetch(APPS_SCRIPT_URL, {
+            method: 'POST',
+            body: payload,
+            redirect: 'follow',
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          let result = null;
+          try {
+            result = await response.json();
+          } catch {
+            // Treat 2xx non-JSON response as accepted if Google Apps Script redirected cleanly.
+            result = { ok: true };
+          }
+          if (result && result.ok === false) {
+            throw new Error(result.error || 'Rejected');
+          }
+
+          showThankYou(name, attending, guests);
+        } catch {
+          showError('We couldn’t save your reply right now. Your answers are still here — please try sending again.');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Send RSVP';
+        }
+      });
+
+      window.brentRsvp = {
+        endpoint: APPS_SCRIPT_URL,
+        getState() {
+          return {
+            thanksVisible: !thanksView.hidden,
+            attending: getAttending(),
+            partyHidden: partyBox.hidden,
+            alertVisible: !alertBox.hidden,
+            alertText: alertBox.textContent,
+          };
+        },
+      };
+    })();
+  </script>
+</body>
+</html>

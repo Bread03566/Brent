@@ -178,7 +178,7 @@
     }
     const target = event.target instanceof Element ? event.target : null;
     if (target?.closest('#music-toggle')) return;
-    if (target?.closest('a[href="/rsvp"], a[target="_blank"]')) return;
+    if (target?.closest('a[href="rsvp/"], a[href="/rsvp"], a[target="_blank"]')) return;
 
     musicWantPlay = true;
     ensureYouTubeApi();
