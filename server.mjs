@@ -9,6 +9,7 @@ const publicFiles = new Map([
   ['/album.css', ['album.css', 'text/css; charset=utf-8']],
   ['/album.js', ['album.js', 'text/javascript; charset=utf-8']],
   ['/photos.js', ['photos.js', 'text/javascript; charset=utf-8']],
+  ['/music.mp3', ['music.mp3', 'audio/mpeg']],
   ['/qr-church.svg', ['qr-church.svg', 'image/svg+xml; charset=utf-8']],
   ['/qr-reception.svg', ['qr-reception.svg', 'image/svg+xml; charset=utf-8']],
 ]);
@@ -66,8 +67,30 @@ async function handle(request) {
     (assetMatch ? [url.pathname.slice(1), assetMime] : null);
   if (!asset) return new Response('Page unavailable', { status: 404 });
   const bytes = await readFile(new URL(asset[0], root));
+  const range = request.headers.range;
+  if (range && /^bytes=\d*-\d*$/.test(range)) {
+    const [rawStart, rawEnd] = range.slice(6).split('-');
+    const start = rawStart ? Number(rawStart) : 0;
+    const end = rawEnd ? Math.min(Number(rawEnd), bytes.length - 1) : bytes.length - 1;
+    if (start >= 0 && start <= end && end < bytes.length) {
+      const slice = bytes.subarray(start, end + 1);
+      return new Response(request.method === 'HEAD' ? null : slice, {
+        status: 206,
+        headers: {
+          'content-type': asset[1],
+          'content-length': String(slice.length),
+          'content-range': `bytes ${start}-${end}/${bytes.length}`,
+          'accept-ranges': 'bytes',
+        },
+      });
+    }
+  }
   return new Response(request.method === 'HEAD' ? null : bytes, {
-    headers: { 'content-type': asset[1], 'content-length': String(bytes.length) },
+    headers: {
+      'content-type': asset[1],
+      'content-length': String(bytes.length),
+      'accept-ranges': 'bytes',
+    },
   });
 }
 

@@ -97,39 +97,57 @@
   startCountdown();
 
   /* ------------------------------------------------------------------------
-   * 1.5. Looping Background Music (YouTube IFrame API: Hand To Hold)
+   * 1.5. Ad-Free Looping Background Music (Native HTML5 Audio: music.mp3)
    * ------------------------------------------------------------------------ */
-  const YT_VIDEO_ID = 'qNOYiAHiWAk';
-  const YT_WATCH_URL = `https://www.youtube.com/watch?v=${YT_VIDEO_ID}`;
-  const MUSIC_TITLE = 'JJ Heller — Hand To Hold (Instrumental)';
-  const MUSIC_VOLUME = 42;
+  const MUSIC_TITLE = 'Hand To Hold (Instrumental)';
+  const MUSIC_TARGET_VOL = 0.48;
 
   const musicToggle = document.querySelector('#music-toggle');
-  const musicHost = document.querySelector('#music-player-host');
+  const bgAudio = document.querySelector('#bg-music');
 
-  let ytPlayer = null;
-  let ytApiRequested = false;
-  let ytReady = false;
-  let ytApiFailed = false;
-  let ytEmbedBlocked = false;
   let musicPlaying = false;
-  let musicLoading = false;
   let musicUserMuted = false;
-  let musicWantPlay = false;
   let musicPausedByHidden = false;
-  let musicLoopCount = 0;
+  let musicError = false;
+  let fadeRaf = 0;
+
+  function cancelVolumeFade() {
+    if (fadeRaf) {
+      cancelAnimationFrame(fadeRaf);
+      fadeRaf = 0;
+    }
+  }
+
+  function fadeInVolume() {
+    if (!bgAudio) return;
+    cancelVolumeFade();
+    if (reducedMotion.matches) {
+      bgAudio.volume = MUSIC_TARGET_VOL;
+      return;
+    }
+    const startMs = performance.now();
+    const durationMs = 650;
+    bgAudio.volume = 0.02;
+    const step = now => {
+      if (!musicPlaying || bgAudio.paused) {
+        fadeRaf = 0;
+        return;
+      }
+      const t = clamp((now - startMs) / durationMs, 0, 1);
+      bgAudio.volume = lerp(0.02, MUSIC_TARGET_VOL, smoothstep(t));
+      if (t < 1) fadeRaf = requestAnimationFrame(step);
+      else fadeRaf = 0;
+    };
+    fadeRaf = requestAnimationFrame(step);
+  }
 
   function syncMusicButton() {
     if (!musicToggle) return;
-    const unavailable = ytApiFailed || ytEmbedBlocked;
     musicToggle.classList.toggle('is-playing', musicPlaying);
-    musicToggle.classList.toggle('is-loading', musicLoading && !musicPlaying);
+    musicToggle.classList.remove('is-loading');
     musicToggle.setAttribute('aria-pressed', musicPlaying ? 'true' : 'false');
 
-    if (unavailable) {
-      musicToggle.setAttribute('aria-label', `Open background music on YouTube: ${MUSIC_TITLE}`);
-      musicToggle.title = `Open on YouTube · ${MUSIC_TITLE}`;
-    } else if (musicPlaying) {
+    if (musicPlaying) {
       musicToggle.setAttribute('aria-label', `Pause background music: ${MUSIC_TITLE}`);
       musicToggle.title = `Pause background music · ${MUSIC_TITLE}`;
     } else {
@@ -138,39 +156,44 @@
     }
   }
 
-  function startPlaybackNow() {
-    if (!ytReady || !ytPlayer || musicUserMuted || ytEmbedBlocked) return;
-    try {
-      if (typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
-      if (typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(MUSIC_VOLUME);
-      if (typeof ytPlayer.playVideo === 'function') ytPlayer.playVideo();
-    } catch {
-      // Ignore transient player state errors; next interaction retries cleanly.
-    }
-  }
-
-  function pausePlaybackNow() {
-    musicPlaying = false;
-    musicLoading = false;
-    if (ytReady && ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
-      try {
-        ytPlayer.pauseVideo();
-      } catch {
-        // Ignore transient pause errors.
-      }
-    }
-    syncMusicButton();
-  }
-
   function detachGestureStarters() {
     document.removeEventListener('click', handleFirstGesture, true);
     document.removeEventListener('touchend', handleFirstGesture, true);
     document.removeEventListener('keydown', handleFirstGesture, true);
   }
 
+  function startMusic() {
+    if (!bgAudio || musicUserMuted) return;
+    bgAudio.loop = true;
+    bgAudio.muted = false;
+    const playPromise = bgAudio.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise.then(() => {
+        musicPlaying = true;
+        musicError = false;
+        detachGestureStarters();
+        fadeInVolume();
+        syncMusicButton();
+      }).catch(() => {
+        // Browser autoplay policy blocked pre-gesture playback; first gesture unlocks cleanly.
+        musicPlaying = false;
+        syncMusicButton();
+      });
+    }
+  }
+
+  function pauseMusic() {
+    cancelVolumeFade();
+    musicPlaying = false;
+    if (bgAudio && !bgAudio.paused) {
+      bgAudio.pause();
+    }
+    syncMusicButton();
+  }
+
   function handleFirstGesture(event) {
-    if (musicUserMuted || musicPlaying || ytApiFailed || ytEmbedBlocked) {
-      if (musicUserMuted || musicPlaying) detachGestureStarters();
+    if (musicUserMuted || musicPlaying) {
+      detachGestureStarters();
       return;
     }
     if (event.type === 'keydown' && (event.metaKey || event.ctrlKey || event.altKey || event.key === 'Tab')) {
@@ -180,171 +203,67 @@
     if (target?.closest('#music-toggle')) return;
     if (target?.closest('a[href="rsvp/"], a[href="/rsvp"], a[target="_blank"]')) return;
 
-    musicWantPlay = true;
-    ensureYouTubeApi();
-    if (ytReady) {
-      startPlaybackNow();
-    }
-  }
-
-  function createYouTubePlayer() {
-    if (ytPlayer || !musicHost || !window.YT || typeof window.YT.Player !== 'function') return;
-    const playerVars = {
-      autoplay: 0,
-      controls: 0,
-      disablekb: 1,
-      fs: 0,
-      iv_load_policy: 3,
-      loop: 1,
-      playlist: YT_VIDEO_ID,
-      playsinline: 1,
-      rel: 0,
-    };
-    if (location.protocol === 'http:' || location.protocol === 'https:') {
-      playerVars.origin = location.origin;
-    }
-
-    ytPlayer = new window.YT.Player('yt-music-player', {
-      width: '200',
-      height: '200',
-      videoId: YT_VIDEO_ID,
-      playerVars,
-      events: {
-        onReady(event) {
-          ytReady = true;
-          const iframe = typeof event.target.getIframe === 'function' ? event.target.getIframe() : null;
-          if (iframe) {
-            iframe.setAttribute('tabindex', '-1');
-            iframe.setAttribute('aria-hidden', 'true');
-            iframe.setAttribute('title', MUSIC_TITLE);
-          }
-          try {
-            event.target.setVolume(MUSIC_VOLUME);
-            event.target.unMute();
-          } catch {
-            // Safe fallback if browser restricts audio controls pre-gesture.
-          }
-          if (!musicUserMuted) {
-            // Attempt quiet auto-start (succeeds when browser permits autoplay or user already interacted).
-            startPlaybackNow();
-          }
-          syncMusicButton();
-        },
-        onStateChange(event) {
-          const states = window.YT?.PlayerState;
-          if (!states) return;
-          if (event.data === states.PLAYING) {
-            musicPlaying = true;
-            musicLoading = false;
-            musicWantPlay = false;
-            detachGestureStarters();
-            syncMusicButton();
-          } else if (event.data === states.BUFFERING) {
-            if (!musicUserMuted && musicWantPlay) {
-              musicLoading = true;
-              syncMusicButton();
-            }
-          } else if (event.data === states.PAUSED || event.data === states.CUED) {
-            musicPlaying = false;
-            musicLoading = false;
-            syncMusicButton();
-          } else if (event.data === states.ENDED) {
-            if (!musicUserMuted) {
-              musicLoopCount += 1;
-              try {
-                event.target.seekTo(0, true);
-                event.target.playVideo();
-              } catch {
-                // Loop fallback handled safely.
-              }
-            } else {
-              musicPlaying = false;
-              musicLoading = false;
-              syncMusicButton();
-            }
-          }
-        },
-        onError(event) {
-          // 100: removed/private, 101/150: embed disabled by owner
-          if (event.data === 100 || event.data === 101 || event.data === 150) {
-            ytEmbedBlocked = true;
-          }
-          musicPlaying = false;
-          musicLoading = false;
-          detachGestureStarters();
-          syncMusicButton();
-        },
-      },
-    });
-  }
-
-  function ensureYouTubeApi() {
-    if (ytPlayer || ytApiFailed) return;
-    if (window.YT && typeof window.YT.Player === 'function') {
-      createYouTubePlayer();
-      return;
-    }
-    if (ytApiRequested) return;
-    ytApiRequested = true;
-
-    const prevReady = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => {
-      if (typeof prevReady === 'function') {
-        try { prevReady(); } catch { /* ignore external callback errors */ }
-      }
-      createYouTubePlayer();
-    };
-
-    const script = document.createElement('script');
-    script.src = 'https://www.youtube.com/iframe_api';
-    script.async = true;
-    script.onerror = () => {
-      ytApiFailed = true;
-      musicLoading = false;
-      detachGestureStarters();
-      syncMusicButton();
-    };
-    document.head.append(script);
+    startMusic();
   }
 
   function toggleMusic() {
-    if (ytApiFailed || ytEmbedBlocked) {
-      window.open(YT_WATCH_URL, '_blank', 'noopener,noreferrer');
-      return;
-    }
-    if (musicPlaying || musicLoading) {
+    if (!bgAudio) return;
+    if (musicPlaying || !bgAudio.paused) {
       musicUserMuted = true;
-      musicWantPlay = false;
       detachGestureStarters();
-      pausePlaybackNow();
+      pauseMusic();
       return;
     }
     musicUserMuted = false;
-    musicWantPlay = true;
-    musicLoading = true;
-    syncMusicButton();
-    ensureYouTubeApi();
-    if (ytReady) {
-      startPlaybackNow();
-    }
+    startMusic();
   }
 
-  if (musicToggle) {
+  if (musicToggle && bgAudio) {
+    bgAudio.loop = true;
+    bgAudio.volume = MUSIC_TARGET_VOL;
+
+    bgAudio.addEventListener('play', () => {
+      musicPlaying = true;
+      detachGestureStarters();
+      syncMusicButton();
+    });
+    bgAudio.addEventListener('pause', () => {
+      if (!bgAudio.ended) {
+        musicPlaying = false;
+        cancelVolumeFade();
+        syncMusicButton();
+      }
+    });
+    bgAudio.addEventListener('ended', () => {
+      if (!musicUserMuted) {
+        bgAudio.currentTime = 0;
+        startMusic();
+      }
+    });
+    bgAudio.addEventListener('error', () => {
+      musicError = true;
+      musicPlaying = false;
+      syncMusicButton();
+    });
+
     musicToggle.addEventListener('click', toggleMusic);
     syncMusicButton();
-    ensureYouTubeApi();
+
+    // Attempt quiet start if browser allows autoplay; otherwise first click/tap/key starts smoothly.
+    startMusic();
     document.addEventListener('click', handleFirstGesture, true);
     document.addEventListener('touchend', handleFirstGesture, { capture: true, passive: true });
     document.addEventListener('keydown', handleFirstGesture, true);
+
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         if (musicPlaying) {
           musicPausedByHidden = true;
-          pausePlaybackNow();
+          pauseMusic();
         }
       } else if (musicPausedByHidden && !musicUserMuted) {
         musicPausedByHidden = false;
-        startPlaybackNow();
+        startMusic();
       }
     });
   }
@@ -352,16 +271,16 @@
   window.brentMusic = {
     getState() {
       return {
-        videoId: YT_VIDEO_ID,
+        src: bgAudio?.getAttribute('src') || null,
         title: MUSIC_TITLE,
-        playerReady: ytReady,
-        isPlaying: musicPlaying,
-        isLoading: musicLoading,
+        loop: Boolean(bgAudio?.loop),
+        readyState: bgAudio?.readyState ?? 0,
+        isPlaying: musicPlaying && Boolean(bgAudio && !bgAudio.paused),
         userMuted: musicUserMuted,
-        wantPlay: musicWantPlay,
-        apiFailed: ytApiFailed,
-        embedBlocked: ytEmbedBlocked,
-        loopCount: musicLoopCount,
+        currentTime: bgAudio ? Number(bgAudio.currentTime.toFixed(2)) : 0,
+        duration: bgAudio && Number.isFinite(bgAudio.duration) ? Number(bgAudio.duration.toFixed(2)) : 0,
+        volume: bgAudio ? Number(bgAudio.volume.toFixed(2)) : 0,
+        error: musicError,
       };
     },
     toggle: toggleMusic,

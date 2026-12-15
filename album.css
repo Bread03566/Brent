@@ -196,25 +196,6 @@ button:focus-visible,
   100% { transform: scaleY(1) }
 }
 
-.music-player-host {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  width: 200px;
-  height: 200px;
-  opacity: 0.001;
-  pointer-events: none;
-  z-index: -1;
-  overflow: hidden;
-  contain: strict;
-}
-.music-player-host iframe {
-  width: 200px;
-  height: 200px;
-  border: 0;
-  pointer-events: none;
-}
-
 /* Shared Editorial Typography & Buttons */
 .eyebrow {
   display: inline-flex;
