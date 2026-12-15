@@ -17,6 +17,17 @@
     <div class="wrap masthead-inner">
       <a class="brand" href="#top"><i class="flower" aria-hidden="true">✳</i> One Little Year</a>
       <nav class="quick-nav" aria-label="Invitation shortcuts">
+        <button
+          type="button"
+          class="nav-link music-toggle"
+          id="music-toggle"
+          aria-pressed="false"
+          aria-label="Play background music: Hand To Hold (Instrumental)"
+          title="Play background music · JJ Heller — Hand To Hold (Instrumental)"
+        >
+          <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="music-label">Music</span>
+        </button>
         <a class="nav-link" href="#event-details">Event details</a>
         <a class="nav-link nav-rsvp" href="/rsvp">RSVP <span aria-hidden="true">↗</span></a>
       </nav>
@@ -28,7 +39,18 @@
     <section id="gallery-passage" class="gallery-passage" aria-label="Brent Raven’s first-year photo gallery">
       <div class="gallery-stage" id="gallery-stage">
         <div class="stage-window" id="stage-window">
-          <!-- Warm ivory architectural hallway backdrop (animated mode) -->
+          <!-- Scroll-linked watercolor sky paper, drifting blue clouds & golden stars -->
+          <div class="sky-backdrop" id="sky-backdrop" aria-hidden="true">
+            <div class="sky-paper-track" id="sky-paper-track">
+              <div class="sky-paper-tile"></div>
+              <div class="sky-paper-tile"></div>
+              <div class="sky-paper-tile"></div>
+            </div>
+            <div class="sky-wash-veil"></div>
+            <div class="sky-actors" id="sky-actors"></div>
+          </div>
+
+          <!-- Subtle architectural gallery perspective guides (animated mode) -->
           <div class="corridor" id="corridor" aria-hidden="true">
             <svg class="corridor-svg" viewBox="0 0 1200 720" preserveAspectRatio="none" focusable="false">
               <line x1="0" y1="0" x2="492" y2="274" />
@@ -422,5 +444,9 @@
       </div>
     </div>
   </dialog>
+  <!-- Hidden YouTube Background Music Host (JJ Heller - Hand To Hold - Instrumental, looping) -->
+  <div class="music-player-host" id="music-player-host" aria-hidden="true">
+    <div id="yt-music-player"></div>
+  </div>
 </body>
 </html>

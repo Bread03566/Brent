@@ -49,8 +49,15 @@ async function handle(request) {
   if (url.pathname === '/favicon.ico') {
     return new Response(null, { status: 204 });
   }
-  const asset = publicFiles.get(url.pathname) ??
-    (/^\/photos\/[\w.-]+\.webp$/i.test(url.pathname) && [url.pathname.slice(1), 'image/webp']);
+  const assetMatch = /^\/assets\/[\w.-]+\.(webp|png|svg)$/i.exec(url.pathname);
+  const assetMime = assetMatch && ({
+    webp: 'image/webp',
+    png: 'image/png',
+    svg: 'image/svg+xml; charset=utf-8',
+  })[assetMatch[1].toLowerCase()];
+  const asset = publicFiles.get(url.pathname) ||
+    (/^\/photos\/[\w.-]+\.webp$/i.test(url.pathname) ? [url.pathname.slice(1), 'image/webp'] : null) ||
+    (assetMatch ? [url.pathname.slice(1), assetMime] : null);
   if (!asset) return new Response('Page unavailable', { status: 404 });
   const bytes = await readFile(new URL(asset[0], root));
   return new Response(request.method === 'HEAD' ? null : bytes, {

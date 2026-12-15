@@ -89,7 +89,7 @@ button:focus-visible,
   min-height: var(--nav-h);
   display: flex;
   align-items: center;
-  background: rgba(250, 247, 239, 0.92);
+  background: rgba(252, 251, 247, 0.90);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--rule);
 }
@@ -142,6 +142,78 @@ button:focus-visible,
   transition: transform 180ms var(--ease-out);
 }
 .nav-link:active { transform: scale(0.97) }
+
+/* Background Music Toggle Pill */
+.music-toggle {
+  gap: 7px;
+  cursor: pointer;
+  background: rgba(230, 242, 248, 0.78);
+  border-color: rgba(130, 186, 206, 0.9);
+  color: var(--blue-ink);
+  font-weight: 600;
+}
+.music-toggle.is-playing {
+  background: var(--blue-ink);
+  border-color: var(--blue-ink);
+  color: var(--paper);
+}
+.music-toggle.is-loading {
+  opacity: 0.86;
+}
+.music-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+.music-bars i {
+  display: block;
+  width: 2.5px;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  transform-origin: bottom center;
+  transition: transform 180ms var(--ease-out);
+}
+.music-bars i:nth-child(1) { transform: scaleY(0.42) }
+.music-bars i:nth-child(2) { transform: scaleY(0.86) }
+.music-bars i:nth-child(3) { transform: scaleY(0.56) }
+
+.music-toggle.is-playing .music-bars i:nth-child(1) {
+  animation: musicBarPulse 760ms ease-in-out infinite alternate;
+}
+.music-toggle.is-playing .music-bars i:nth-child(2) {
+  animation: musicBarPulse 600ms ease-in-out 140ms infinite alternate;
+}
+.music-toggle.is-playing .music-bars i:nth-child(3) {
+  animation: musicBarPulse 840ms ease-in-out 260ms infinite alternate;
+}
+@keyframes musicBarPulse {
+  0% { transform: scaleY(0.28) }
+  100% { transform: scaleY(1) }
+}
+
+.music-player-host {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  width: 200px;
+  height: 200px;
+  opacity: 0.001;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+  contain: strict;
+}
+.music-player-host iframe {
+  width: 200px;
+  height: 200px;
+  border: 0;
+  pointer-events: none;
+}
 
 /* Shared Editorial Typography & Buttons */
 .eyebrow {
@@ -284,18 +356,87 @@ h3 {
   display: block;
 }
 
-/* Architectural Warm Ivory Gallery Corridor */
-.corridor {
+/* Scroll-Linked Watercolor Sky, Blue Clouds & Golden Stars Backdrop */
+.sky-backdrop {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
+  overflow: clip;
+  background:
+    url("photos/sky-paper.webp") top center / min(100%, 1440px) auto repeat-y,
+    radial-gradient(ellipse 90% 70% at 15% 22%, rgba(182, 222, 244, 0.42), transparent 62%),
+    radial-gradient(ellipse 85% 70% at 86% 78%, rgba(173, 218, 242, 0.42), transparent 62%),
+    linear-gradient(180deg, #eef7fc 0%, #f8fbfd 50%, #e7f4fb 100%);
+}
+.gallery-passage.is-scrub .sky-backdrop {
+  background:
+    radial-gradient(ellipse 90% 70% at 15% 22%, rgba(182, 222, 244, 0.36), transparent 64%),
+    radial-gradient(ellipse 85% 70% at 86% 78%, rgba(173, 218, 242, 0.36), transparent 64%),
+    linear-gradient(180deg, #edf6fc 0%, #f7fbfd 52%, #e6f3fa 100%);
+}
+.sky-paper-track {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  will-change: transform;
+}
+.gallery-passage.is-scrub .sky-paper-track {
+  display: block;
+}
+.sky-paper-tile {
+  width: 100%;
+  height: 1100px;
+  background-image: url("photos/sky-paper.webp");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  opacity: 0.98;
+}
+.sky-wash-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 44% 58% at 4% 24%, rgba(164, 213, 238, 0.30) 0%, rgba(164, 213, 238, 0) 70%),
+    radial-gradient(ellipse 44% 58% at 96% 64%, rgba(164, 213, 238, 0.30) 0%, rgba(164, 213, 238, 0) 70%),
+    radial-gradient(ellipse 74% 40% at 50% 100%, rgba(175, 218, 241, 0.28) 0%, rgba(175, 218, 241, 0) 72%),
+    radial-gradient(ellipse 52% 58% at 50% 48%, rgba(255, 254, 251, 0.16) 0%, rgba(255, 254, 251, 0) 72%);
+}
+.sky-actors {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: clip;
+}
+.sky-actor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  transform-origin: center center;
+  will-change: transform;
+}
+.sky-actor.is-static {
+  will-change: auto;
+}
+
+/* Subtle Architectural Gallery Perspective Guides (over Watercolor Sky) */
+.corridor {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
   opacity: 0;
   background:
-    radial-gradient(ellipse 56% 58% at 50% 48%,
-      var(--paper-deep) 0%,
-      var(--paper-tint) 48%,
-      var(--paper) 100%);
+    radial-gradient(ellipse 52% 54% at 50% 48%,
+      rgba(232, 244, 250, 0.24) 0%,
+      rgba(250, 248, 242, 0.08) 54%,
+      rgba(250, 248, 242, 0) 100%);
   will-change: opacity;
 }
 .corridor::after {
@@ -303,7 +444,7 @@ h3 {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse 30% 34% at 50% 48%, rgba(244, 236, 221, 0.72) 0%, rgba(250, 247, 239, 0) 100%);
+  background: radial-gradient(ellipse 30% 34% at 50% 48%, rgba(255, 254, 250, 0.40) 0%, rgba(255, 254, 250, 0) 100%);
 }
 .corridor-svg {
   position: absolute;
@@ -315,28 +456,28 @@ h3 {
 .corridor-svg line,
 .corridor-svg rect {
   vector-effect: non-scaling-stroke;
-  stroke: rgba(168, 162, 147, 0.34);
+  stroke: rgba(124, 168, 190, 0.20);
   stroke-width: 1;
   fill: none;
 }
-.corridor-svg .corridor-guide { stroke: rgba(168, 162, 147, 0.16) }
-.corridor-svg .corridor-mouth { stroke: rgba(130, 186, 206, 0.34) }
+.corridor-svg .corridor-guide { stroke: rgba(124, 168, 190, 0.11) }
+.corridor-svg .corridor-mouth { stroke: rgba(130, 186, 206, 0.28) }
 .corridor-rib {
   position: absolute;
   inset: 0;
-  border: 1px solid rgba(168, 162, 147, 0.36);
+  border: 1px solid rgba(130, 186, 206, 0.22);
   transform-origin: 50% 48%;
   opacity: 0;
   will-change: transform, opacity;
 }
 .gallery-passage.is-mobile .corridor {
   background:
-    radial-gradient(ellipse 76% 62% at 50% 48%,
-      rgba(235, 225, 204, 0.58) 0%,
-      rgba(243, 237, 224, 0.35) 56%,
-      var(--paper) 100%);
+    radial-gradient(ellipse 72% 58% at 50% 48%,
+      rgba(235, 245, 251, 0.26) 0%,
+      rgba(250, 248, 242, 0.06) 58%,
+      rgba(250, 248, 242, 0) 100%);
 }
-.gallery-passage.is-mobile .corridor-svg { opacity: 0.42 }
+.gallery-passage.is-mobile .corridor-svg { opacity: 0.36 }
 .gallery-passage.is-mobile .corridor-rib { display: none }
 
 /* Oversized Chapter Titles in Dedicated Open Clearings */
@@ -413,9 +554,9 @@ h3 {
   top: 50%;
   transform: translateY(-50%);
   height: min(68vh, 520px);
-  background: linear-gradient(to bottom, rgba(235, 225, 204, 0.22), rgba(243, 237, 224, 0.56) 50%, rgba(235, 225, 204, 0.22));
-  border-top: 1px solid rgba(130, 186, 206, 0.42);
-  border-bottom: 1px solid rgba(130, 186, 206, 0.42);
+  background: linear-gradient(to bottom, rgba(232, 244, 250, 0.24), rgba(255, 254, 250, 0.52) 50%, rgba(232, 244, 250, 0.24));
+  border-top: 1px solid rgba(130, 186, 206, 0.44);
+  border-bottom: 1px solid rgba(130, 186, 206, 0.44);
 }
 .rail-label {
   position: absolute;
@@ -447,9 +588,9 @@ h3 {
   transform: translate(-50%, -50%);
   width: min(88vw, 760px);
   height: min(74vh, 560px);
-  background: radial-gradient(ellipse 72% 72% at 50% 50%, rgba(255, 254, 249, 0.72) 0%, rgba(235, 225, 204, 0.34) 100%);
-  border: 1px solid rgba(213, 212, 202, 0.72);
-  outline: 1px solid rgba(130, 186, 206, 0.32);
+  background: radial-gradient(ellipse 72% 72% at 50% 50%, rgba(255, 254, 249, 0.78) 0%, rgba(232, 244, 250, 0.36) 100%);
+  border: 1px solid rgba(196, 214, 222, 0.74);
+  outline: 1px solid rgba(130, 186, 206, 0.34);
   outline-offset: -10px;
 }
 .stack-label {
@@ -874,7 +1015,7 @@ h3 {
   padding-block: 24px;
   display: grid;
   place-items: center;
-  background: radial-gradient(ellipse 75% 70% at 50% 48%, var(--paper) 0%, var(--paper-tint) 100%);
+  background: radial-gradient(ellipse 68% 66% at 50% 48%, rgba(250, 248, 242, 0.90) 0%, rgba(242, 248, 252, 0.66) 64%, rgba(230, 243, 250, 0.34) 100%);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -972,7 +1113,8 @@ h3 {
 .folio {
   position: relative;
   z-index: 48;
-  background: rgba(250, 247, 239, 0.92);
+  background: rgba(252, 251, 247, 0.88);
+  backdrop-filter: blur(8px);
   border-top: 1px solid var(--rule);
   will-change: opacity;
 }
@@ -1037,8 +1179,10 @@ h3 {
    STATIC / REDUCED-MOTION FAMILY ALBUM
    ========================================================================== */
 .static-album {
+  position: relative;
+  z-index: 4;
   border-top: 1px solid var(--rule);
-  background: var(--paper);
+  background: transparent;
 }
 .static-chapter {
   padding-block: clamp(44px, 7vh, 80px);
@@ -1665,6 +1809,8 @@ html.is-lightbox-open {
 /* Hover interactions strictly gated to fine-pointer devices */
 @media (hover: hover) and (pointer: fine) {
   .nav-link:hover { border-color: var(--blue-ink); background: rgba(130, 186, 206, 0.14) }
+  .music-toggle:hover { border-color: var(--blue-ink); background: rgba(130, 186, 206, 0.28) }
+  .music-toggle.is-playing:hover { background: var(--ink); border-color: var(--ink); color: var(--paper) }
   .nav-rsvp:hover { background: var(--blue-ink); border-color: var(--blue-ink); color: var(--paper) }
   .nav-rsvp:hover span, .btn:hover span { transform: translate(2px, -2px) }
   .btn-secondary:hover span, .scroll-cue:hover .circle, .countdown-next:hover span { transform: translateY(2px) }
@@ -1751,11 +1897,30 @@ html.is-lightbox-open {
   .feature-caption-text { font-size: 15px }
 }
 
+@media (max-width: 520px) {
+  .music-toggle {
+    width: 40px;
+    min-width: 40px;
+    padding: 0;
+  }
+  .music-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 @media (max-width: 440px) {
   :root { --nav-h: 60px }
   .brand { font-size: 18px; gap: 5px }
   .quick-nav { gap: 6px }
-  .nav-link { font-size: 12px; padding: 7px 11px; min-height: 38px }
+  .nav-link { font-size: 12px; padding: 7px 11px; min-height: 40px }
+  .music-toggle { width: 40px; min-width: 40px; min-height: 40px; padding: 0 }
   .btn { min-height: 44px; padding: 10px 18px; font-size: 13.5px }
   .countdown-grid { gap: 4px; padding: 16px 10px }
   .unit { min-width: 50px }
@@ -1765,8 +1930,9 @@ html.is-lightbox-open {
 
 @media (max-width: 350px) {
   :root { --gutter: 14px }
-  .brand { font-size: 16.5px }
-  .nav-link { font-size: 11.5px; padding: 6px 9px }
+  .brand { font-size: 15.5px }
+  .nav-link { font-size: 11px; padding: 6px 8px }
+  .music-toggle { width: 36px; min-width: 36px; min-height: 36px; padding: 0 }
   .eyebrow { font-size: 9.5px; letter-spacing: .14em; gap: 9px }
   .gallery-passage.is-scrub .cover h1,
   h1 { font-size: 34px }
@@ -1791,6 +1957,9 @@ html.is-lightbox-open {
   *, *::before, *::after {
     animation: none !important;
     transition: none !important;
+  }
+  .sky-paper-track {
+    display: none !important;
   }
   .corridor,
   .chapter-layer,

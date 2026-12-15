@@ -97,6 +97,277 @@
   startCountdown();
 
   /* ------------------------------------------------------------------------
+   * 1.5. Looping Background Music (YouTube IFrame API: Hand To Hold)
+   * ------------------------------------------------------------------------ */
+  const YT_VIDEO_ID = 'qNOYiAHiWAk';
+  const YT_WATCH_URL = `https://www.youtube.com/watch?v=${YT_VIDEO_ID}`;
+  const MUSIC_TITLE = 'JJ Heller — Hand To Hold (Instrumental)';
+  const MUSIC_VOLUME = 42;
+
+  const musicToggle = document.querySelector('#music-toggle');
+  const musicHost = document.querySelector('#music-player-host');
+
+  let ytPlayer = null;
+  let ytApiRequested = false;
+  let ytReady = false;
+  let ytApiFailed = false;
+  let ytEmbedBlocked = false;
+  let musicPlaying = false;
+  let musicLoading = false;
+  let musicUserMuted = false;
+  let musicWantPlay = false;
+  let musicPausedByHidden = false;
+  let musicLoopCount = 0;
+
+  function syncMusicButton() {
+    if (!musicToggle) return;
+    const unavailable = ytApiFailed || ytEmbedBlocked;
+    musicToggle.classList.toggle('is-playing', musicPlaying);
+    musicToggle.classList.toggle('is-loading', musicLoading && !musicPlaying);
+    musicToggle.setAttribute('aria-pressed', musicPlaying ? 'true' : 'false');
+
+    if (unavailable) {
+      musicToggle.setAttribute('aria-label', `Open background music on YouTube: ${MUSIC_TITLE}`);
+      musicToggle.title = `Open on YouTube · ${MUSIC_TITLE}`;
+    } else if (musicPlaying) {
+      musicToggle.setAttribute('aria-label', `Pause background music: ${MUSIC_TITLE}`);
+      musicToggle.title = `Pause background music · ${MUSIC_TITLE}`;
+    } else {
+      musicToggle.setAttribute('aria-label', `Play background music: ${MUSIC_TITLE}`);
+      musicToggle.title = `Play background music · ${MUSIC_TITLE}`;
+    }
+  }
+
+  function startPlaybackNow() {
+    if (!ytReady || !ytPlayer || musicUserMuted || ytEmbedBlocked) return;
+    try {
+      if (typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
+      if (typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(MUSIC_VOLUME);
+      if (typeof ytPlayer.playVideo === 'function') ytPlayer.playVideo();
+    } catch {
+      // Ignore transient player state errors; next interaction retries cleanly.
+    }
+  }
+
+  function pausePlaybackNow() {
+    musicPlaying = false;
+    musicLoading = false;
+    if (ytReady && ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+      try {
+        ytPlayer.pauseVideo();
+      } catch {
+        // Ignore transient pause errors.
+      }
+    }
+    syncMusicButton();
+  }
+
+  function detachGestureStarters() {
+    document.removeEventListener('click', handleFirstGesture, true);
+    document.removeEventListener('touchend', handleFirstGesture, true);
+    document.removeEventListener('keydown', handleFirstGesture, true);
+  }
+
+  function handleFirstGesture(event) {
+    if (musicUserMuted || musicPlaying || ytApiFailed || ytEmbedBlocked) {
+      if (musicUserMuted || musicPlaying) detachGestureStarters();
+      return;
+    }
+    if (event.type === 'keydown' && (event.metaKey || event.ctrlKey || event.altKey || event.key === 'Tab')) {
+      return;
+    }
+    const target = event.target instanceof Element ? event.target : null;
+    if (target?.closest('#music-toggle')) return;
+    if (target?.closest('a[href="/rsvp"], a[target="_blank"]')) return;
+
+    musicWantPlay = true;
+    ensureYouTubeApi();
+    if (ytReady) {
+      startPlaybackNow();
+    }
+  }
+
+  function createYouTubePlayer() {
+    if (ytPlayer || !musicHost || !window.YT || typeof window.YT.Player !== 'function') return;
+    const playerVars = {
+      autoplay: 0,
+      controls: 0,
+      disablekb: 1,
+      fs: 0,
+      iv_load_policy: 3,
+      loop: 1,
+      playlist: YT_VIDEO_ID,
+      playsinline: 1,
+      rel: 0,
+    };
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      playerVars.origin = location.origin;
+    }
+
+    ytPlayer = new window.YT.Player('yt-music-player', {
+      width: '200',
+      height: '200',
+      videoId: YT_VIDEO_ID,
+      playerVars,
+      events: {
+        onReady(event) {
+          ytReady = true;
+          const iframe = typeof event.target.getIframe === 'function' ? event.target.getIframe() : null;
+          if (iframe) {
+            iframe.setAttribute('tabindex', '-1');
+            iframe.setAttribute('aria-hidden', 'true');
+            iframe.setAttribute('title', MUSIC_TITLE);
+          }
+          try {
+            event.target.setVolume(MUSIC_VOLUME);
+            event.target.unMute();
+          } catch {
+            // Safe fallback if browser restricts audio controls pre-gesture.
+          }
+          if (!musicUserMuted) {
+            // Attempt quiet auto-start (succeeds when browser permits autoplay or user already interacted).
+            startPlaybackNow();
+          }
+          syncMusicButton();
+        },
+        onStateChange(event) {
+          const states = window.YT?.PlayerState;
+          if (!states) return;
+          if (event.data === states.PLAYING) {
+            musicPlaying = true;
+            musicLoading = false;
+            musicWantPlay = false;
+            detachGestureStarters();
+            syncMusicButton();
+          } else if (event.data === states.BUFFERING) {
+            if (!musicUserMuted && musicWantPlay) {
+              musicLoading = true;
+              syncMusicButton();
+            }
+          } else if (event.data === states.PAUSED || event.data === states.CUED) {
+            musicPlaying = false;
+            musicLoading = false;
+            syncMusicButton();
+          } else if (event.data === states.ENDED) {
+            if (!musicUserMuted) {
+              musicLoopCount += 1;
+              try {
+                event.target.seekTo(0, true);
+                event.target.playVideo();
+              } catch {
+                // Loop fallback handled safely.
+              }
+            } else {
+              musicPlaying = false;
+              musicLoading = false;
+              syncMusicButton();
+            }
+          }
+        },
+        onError(event) {
+          // 100: removed/private, 101/150: embed disabled by owner
+          if (event.data === 100 || event.data === 101 || event.data === 150) {
+            ytEmbedBlocked = true;
+          }
+          musicPlaying = false;
+          musicLoading = false;
+          detachGestureStarters();
+          syncMusicButton();
+        },
+      },
+    });
+  }
+
+  function ensureYouTubeApi() {
+    if (ytPlayer || ytApiFailed) return;
+    if (window.YT && typeof window.YT.Player === 'function') {
+      createYouTubePlayer();
+      return;
+    }
+    if (ytApiRequested) return;
+    ytApiRequested = true;
+
+    const prevReady = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      if (typeof prevReady === 'function') {
+        try { prevReady(); } catch { /* ignore external callback errors */ }
+      }
+      createYouTubePlayer();
+    };
+
+    const script = document.createElement('script');
+    script.src = 'https://www.youtube.com/iframe_api';
+    script.async = true;
+    script.onerror = () => {
+      ytApiFailed = true;
+      musicLoading = false;
+      detachGestureStarters();
+      syncMusicButton();
+    };
+    document.head.append(script);
+  }
+
+  function toggleMusic() {
+    if (ytApiFailed || ytEmbedBlocked) {
+      window.open(YT_WATCH_URL, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    if (musicPlaying || musicLoading) {
+      musicUserMuted = true;
+      musicWantPlay = false;
+      detachGestureStarters();
+      pausePlaybackNow();
+      return;
+    }
+    musicUserMuted = false;
+    musicWantPlay = true;
+    musicLoading = true;
+    syncMusicButton();
+    ensureYouTubeApi();
+    if (ytReady) {
+      startPlaybackNow();
+    }
+  }
+
+  if (musicToggle) {
+    musicToggle.addEventListener('click', toggleMusic);
+    syncMusicButton();
+    ensureYouTubeApi();
+    document.addEventListener('click', handleFirstGesture, true);
+    document.addEventListener('touchend', handleFirstGesture, { capture: true, passive: true });
+    document.addEventListener('keydown', handleFirstGesture, true);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (musicPlaying) {
+          musicPausedByHidden = true;
+          pausePlaybackNow();
+        }
+      } else if (musicPausedByHidden && !musicUserMuted) {
+        musicPausedByHidden = false;
+        startPlaybackNow();
+      }
+    });
+  }
+
+  window.brentMusic = {
+    getState() {
+      return {
+        videoId: YT_VIDEO_ID,
+        title: MUSIC_TITLE,
+        playerReady: ytReady,
+        isPlaying: musicPlaying,
+        isLoading: musicLoading,
+        userMuted: musicUserMuted,
+        wantPlay: musicWantPlay,
+        apiFailed: ytApiFailed,
+        embedBlocked: ytEmbedBlocked,
+        loopCount: musicLoopCount,
+      };
+    },
+    toggle: toggleMusic,
+  };
+
+  /* ------------------------------------------------------------------------
    * 2. Multi-Movement Gallery Choreography (Exact 39-Photo Order 0..38)
    * ------------------------------------------------------------------------ */
   const SPREAD_LEFT_IDX = 18;   // brent-18: raising one arm high
@@ -254,6 +525,10 @@
   const passage = document.querySelector('#gallery-passage');
   const stage = document.querySelector('#gallery-stage');
   const stageWindow = document.querySelector('#stage-window');
+  const skyBackdrop = document.querySelector('#sky-backdrop');
+  const skyPaperTrack = document.querySelector('#sky-paper-track');
+  const skyPaperTiles = [...document.querySelectorAll('.sky-paper-tile')];
+  const skyActorsLayer = document.querySelector('#sky-actors');
   const corridor = document.querySelector('#corridor');
   const corridorRibs = [...document.querySelectorAll('.corridor-rib')];
   const chapterCard = document.querySelector('#chapter-card');
@@ -483,8 +758,157 @@
   let triptychGap = 28;
   let featureHoldY = -36;
   let lastCameraZ = 0;
+  let lastSkyScroll = 0;
+  let lastPaperOffset = 0;
+  let skyTileH = 1100;
+  let skyActorItems = [];
   let lastChapterKey = '';
   let rafQueued = false;
+
+  const SKY_PAPER_ASPECT = 1048 / 832;
+  const SKY_ACTOR_SPECS = [
+    // Far misty blue watercolor clouds (including soft mid-sky clouds peeking behind photos)
+    { id: 'far-1', kind: 'cloud', src: 'photos/sky-cloud-puff.webp', aspect: 202 / 414, xPct: 0.06, mobileXPct: 0.04, wPct: 0.22, minW: 195, maxW: 320, mWPct: 0.42, mMinW: 130, mMaxW: 195, yPhase: 0.13, cycleMult: 1.72, speed: 0.46, flip: 1, opacity: 0.64, swayX: 10, rot: 0, seed: 0.4, zIndex: 1 },
+    { id: 'far-2', kind: 'cloud', src: 'photos/sky-cloud-left.webp', aspect: 385 / 662, xPct: 0.88, mobileXPct: 0.94, wPct: 0.26, minW: 235, maxW: 400, mWPct: 0.52, mMinW: 165, mMaxW: 250, yPhase: 0.56, cycleMult: 1.84, speed: 0.48, flip: -1, opacity: 0.62, swayX: 12, rot: 0, seed: 1.9, zIndex: 1 },
+    { id: 'far-3', kind: 'cloud', src: 'photos/sky-cloud-bank.webp', aspect: 340 / 590, xPct: 0.24, mobileXPct: 0.22, wPct: 0.28, minW: 240, maxW: 410, mWPct: 0.54, mMinW: 170, mMaxW: 255, yPhase: 0.84, cycleMult: 1.78, speed: 0.52, flip: 1, opacity: 0.62, swayX: 12, rot: 0, seed: 3.1, zIndex: 1 },
+    { id: 'far-4', kind: 'cloud', src: 'photos/sky-cloud-puff.webp', aspect: 202 / 414, xPct: 0.68, mobileXPct: 0.72, wPct: 0.24, minW: 210, maxW: 350, mWPct: 0.48, mMinW: 150, mMaxW: 230, yPhase: 0.92, cycleMult: 1.70, speed: 0.56, flip: -1, opacity: 0.64, swayX: 14, rot: 0, seed: 4.4, zIndex: 1 },
+
+    // Mid-depth storybook blue clouds (close scroll-linked parallax)
+    { id: 'mid-1', kind: 'cloud', src: 'photos/sky-cloud-puff.webp', aspect: 202 / 414, xPct: 0.91, mobileXPct: 0.92, wPct: 0.23, minW: 215, maxW: 350, mWPct: 0.44, mMinW: 140, mMaxW: 210, yPhase: 0.12, cycleMult: 1.68, speed: 0.74, flip: 1, opacity: 0.88, swayX: 14, rot: 0, seed: 0.8, zIndex: 2, staticHero: true },
+    { id: 'mid-2', kind: 'cloud', src: 'photos/sky-cloud-left.webp', aspect: 385 / 662, xPct: 0.04, mobileXPct: -0.04, wPct: 0.28, minW: 255, maxW: 430, mWPct: 0.52, mMinW: 165, mMaxW: 250, yPhase: 0.46, cycleMult: 1.76, speed: 0.78, flip: 1, opacity: 0.88, swayX: 14, rot: 0, seed: 2.3, zIndex: 2, staticHero: true },
+    { id: 'mid-3', kind: 'cloud', src: 'photos/sky-cloud-left.webp', aspect: 385 / 662, xPct: 0.94, mobileXPct: 0.98, wPct: 0.29, minW: 255, maxW: 440, mWPct: 0.56, mMinW: 175, mMaxW: 265, yPhase: 0.76, cycleMult: 1.74, speed: 0.76, flip: -1, opacity: 0.88, swayX: 15, rot: 0, seed: 4.1, zIndex: 2 },
+    { id: 'mid-4', kind: 'cloud', src: 'photos/sky-cloud-puff.webp', aspect: 202 / 414, xPct: 0.34, mobileXPct: 0.36, wPct: 0.24, minW: 215, maxW: 360, mWPct: 0.50, mMinW: 155, mMaxW: 235, yPhase: 0.88, cycleMult: 1.68, speed: 0.80, flip: -1, opacity: 0.76, swayX: 14, rot: 0, seed: 5.2, zIndex: 2 },
+    { id: 'mid-5', kind: 'cloud', src: 'photos/sky-cloud-bank.webp', aspect: 340 / 590, xPct: 0.72, mobileXPct: 0.70, wPct: 0.30, minW: 260, maxW: 440, mWPct: 0.58, mMinW: 180, mMaxW: 270, yPhase: 0.96, cycleMult: 1.78, speed: 0.84, flip: 1, opacity: 0.78, swayX: 15, rot: 0, seed: 2.9, zIndex: 2 },
+
+    // Near foreground-edge lush blue clouds (1.0x exact scroll distance sync!)
+    { id: 'near-1', kind: 'cloud', src: 'photos/sky-cloud-bank.webp', aspect: 340 / 590, xPct: 0.11, mobileXPct: 0.08, wPct: 0.36, minW: 310, maxW: 530, mWPct: 0.68, mMinW: 220, mMaxW: 320, yPhase: 0.67, cycleMult: 1.78, speed: 1.00, flip: 1, opacity: 0.96, swayX: 16, rot: 0, seed: 1.2, zIndex: 3, staticHero: true },
+    { id: 'near-2', kind: 'cloud', src: 'photos/sky-cloud-bank.webp', aspect: 340 / 590, xPct: 0.89, mobileXPct: 0.94, wPct: 0.36, minW: 310, maxW: 530, mWPct: 0.68, mMinW: 220, mMaxW: 320, yPhase: 0.69, cycleMult: 1.82, speed: 1.00, flip: -1, opacity: 0.96, swayX: 16, rot: 0, seed: 3.6, zIndex: 3, staticHero: true },
+    { id: 'near-3', kind: 'cloud', src: 'photos/sky-cloud-left.webp', aspect: 385 / 662, xPct: 0.97, mobileXPct: 1.02, wPct: 0.32, minW: 285, maxW: 470, mWPct: 0.56, mMinW: 180, mMaxW: 265, yPhase: 0.40, cycleMult: 1.72, speed: 1.00, flip: 1, opacity: 0.94, swayX: 14, rot: 0, seed: 4.9, zIndex: 3 },
+    { id: 'near-4', kind: 'cloud', src: 'photos/sky-cloud-bank.webp', aspect: 340 / 590, xPct: 0.49, mobileXPct: 0.50, wPct: 0.38, minW: 320, maxW: 560, mWPct: 0.74, mMinW: 235, mMaxW: 340, yPhase: 0.82, cycleMult: 1.86, speed: 1.00, flip: -1, opacity: 0.86, swayX: 16, rot: 0, seed: 5.8, zIndex: 3 },
+
+    // Hand-painted golden-buttercup watercolor stars along margins and drifting sky
+    { id: 'star-1', kind: 'star', src: 'photos/sky-star-1.webp', aspect: 1.0, xPct: 0.055, mobileXPct: 0.10, wPct: 0.038, minW: 34, maxW: 56, mWPct: 0.09, mMinW: 28, mMaxW: 38, yPhase: 0.09, cycleMult: 1.62, speed: 0.88, flip: 1, opacity: 0.94, swayX: 7, rot: -6, seed: 0.7, zIndex: 3, staticHero: true },
+    { id: 'star-2', kind: 'star', src: 'photos/sky-star-2.webp', aspect: 120 / 114, xPct: 0.94, mobileXPct: 0.90, wPct: 0.034, minW: 30, maxW: 50, mWPct: 0.085, mMinW: 26, mMaxW: 36, yPhase: 0.42, cycleMult: 1.66, speed: 0.84, flip: 1, opacity: 0.92, swayX: 8, rot: 8, seed: 2.1, zIndex: 3, staticHero: true },
+    { id: 'star-3', kind: 'star', src: 'photos/sky-star-2.webp', aspect: 120 / 114, xPct: 0.12, mobileXPct: 0.08, wPct: 0.026, minW: 24, maxW: 40, mWPct: 0.075, mMinW: 22, mMaxW: 32, yPhase: 0.56, cycleMult: 1.64, speed: 0.66, flip: -1, opacity: 0.88, swayX: 6, rot: 12, seed: 3.4, zIndex: 2 },
+    { id: 'star-4', kind: 'star', src: 'photos/sky-star-1.webp', aspect: 1.0, xPct: 0.88, mobileXPct: 0.90, wPct: 0.036, minW: 32, maxW: 52, mWPct: 0.09, mMinW: 26, mMaxW: 38, yPhase: 0.60, cycleMult: 1.70, speed: 0.92, flip: 1, opacity: 0.92, swayX: 8, rot: -10, seed: 4.6, zIndex: 3 },
+    { id: 'star-5', kind: 'star', src: 'photos/sky-star-1.webp', aspect: 1.0, xPct: 0.22, mobileXPct: 0.18, wPct: 0.032, minW: 28, maxW: 48, mWPct: 0.085, mMinW: 24, mMaxW: 36, yPhase: 0.84, cycleMult: 1.68, speed: 0.90, flip: -1, opacity: 0.90, swayX: 7, rot: 5, seed: 5.5, zIndex: 3 },
+    { id: 'star-6', kind: 'star', src: 'photos/sky-star-2.webp', aspect: 120 / 114, xPct: 0.78, mobileXPct: 0.82, wPct: 0.028, minW: 26, maxW: 42, mWPct: 0.075, mMinW: 22, mMaxW: 32, yPhase: 0.91, cycleMult: 1.72, speed: 0.68, flip: 1, opacity: 0.90, swayX: 6, rot: -14, seed: 6.1, zIndex: 2 },
+    { id: 'star-7', kind: 'star', src: 'photos/sky-star-1.webp', aspect: 1.0, xPct: 0.42, mobileXPct: 0.44, wPct: 0.026, minW: 24, maxW: 40, mWPct: 0.075, mMinW: 22, mMaxW: 32, yPhase: 0.95, cycleMult: 1.66, speed: 0.82, flip: 1, opacity: 0.84, swayX: 7, rot: 10, seed: 1.6, zIndex: 2 },
+  ];
+
+  function ensureSkyActors(staticMode = false) {
+    if (!skyActorsLayer) return;
+    const expectedCount = staticMode
+      ? SKY_ACTOR_SPECS.filter(s => s.staticHero).length
+      : SKY_ACTOR_SPECS.length;
+    if (skyActorItems.length === expectedCount && skyActorItems[0]?.staticMode === staticMode) return;
+
+    skyActorsLayer.replaceChildren();
+    skyActorItems = [];
+    const specs = staticMode ? SKY_ACTOR_SPECS.filter(s => s.staticHero) : SKY_ACTOR_SPECS;
+    const frag = document.createDocumentFragment();
+
+    for (const spec of specs) {
+      const img = document.createElement('img');
+      img.className = staticMode ? 'sky-actor is-static' : 'sky-actor';
+      img.src = spec.src;
+      img.alt = '';
+      img.decoding = 'async';
+      img.draggable = false;
+      img.setAttribute('aria-hidden', 'true');
+      img.style.zIndex = String(spec.zIndex);
+      frag.append(img);
+      skyActorItems.push({
+        spec,
+        el: img,
+        w: 200,
+        h: 120,
+        lastY: 0,
+        staticMode,
+      });
+    }
+    skyActorsLayer.append(frag);
+  }
+
+  function sizeSkyBackdrop(staticMode = false) {
+    if (!skyBackdrop) return;
+    ensureSkyActors(staticMode);
+
+    if (!staticMode && skyPaperTiles.length) {
+      skyTileH = Math.max(windowH, Math.round(windowW * SKY_PAPER_ASPECT));
+      for (const tile of skyPaperTiles) {
+        tile.style.height = `${skyTileH}px`;
+      }
+    }
+
+    const mobileScale = isMobile;
+    const refW = staticMode ? (stageWindow?.offsetWidth || window.innerWidth || 1280) : windowW;
+    const refH = staticMode ? Math.min(window.innerHeight || 800, 920) : windowH;
+
+    for (const item of skyActorItems) {
+      const s = item.spec;
+      const rawW = mobileScale
+        ? clamp(refW * s.mWPct, s.mMinW, s.mMaxW)
+        : clamp(refW * s.wPct, s.minW, s.maxW);
+      item.w = Math.round(rawW);
+      item.h = Math.round(rawW * s.aspect);
+      item.el.style.width = `${item.w}px`;
+      item.el.style.opacity = (mobileScale ? s.opacity * 0.84 : s.opacity).toFixed(3);
+
+      if (staticMode) {
+        const xCenter = refW * (mobileScale ? s.mobileXPct : s.xPct);
+        const x = xCenter - item.w / 2;
+        const span = refH * s.cycleMult;
+        const padTop = item.h + 36;
+        const y = s.yPhase * span - padTop;
+        const flipPart = s.flip < 0 ? ' scaleX(-1)' : '';
+        const rotPart = s.rot ? ` rotate(${s.rot}deg)` : '';
+        item.lastY = y;
+        item.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)${flipPart}${rotPart}`;
+      }
+    }
+  }
+
+  function renderSky(rawScroll, z) {
+    if (!skyBackdrop || !animated) return;
+    const maxScroll = TOTAL_Z * pxPerZ;
+    const scrollPx = clamp(rawScroll, 0, maxScroll);
+    lastSkyScroll = scrollPx;
+
+    // 1. Seamless scrolling cold-press watercolor paper wash + blue speckles
+    if (skyPaperTrack && skyTileH > 0) {
+      const paperOffset = (scrollPx * 0.36) % skyTileH;
+      lastPaperOffset = paperOffset;
+      skyPaperTrack.style.transform = `translate3d(0, ${(-paperOffset).toFixed(1)}px, 0)`;
+    }
+
+    // 2. Multi-plane scroll-linked blue watercolor clouds & golden stars
+    // Near clouds track 1.0x exact scroll distance; mid & far planes add lush depth parallax.
+    const swayMult = isMobile ? 0.5 : 1.0;
+    for (let i = 0; i < skyActorItems.length; i++) {
+      const item = skyActorItems[i];
+      const s = item.spec;
+      const span = Math.max(windowH * s.cycleMult, windowH + item.h * 2 + 80);
+      const padTop = item.h + 40;
+      const startY = s.yPhase * span;
+      const traveled = scrollPx * s.speed;
+      const y = ((((startY - traveled) % span) + span) % span) - padTop;
+
+      const xCenter = windowW * (isMobile ? s.mobileXPct : s.xPct);
+      const breeze = Math.sin(scrollPx * 0.0012 + s.seed) * s.swayX * swayMult;
+      const x = xCenter - item.w / 2 + breeze;
+
+      const flipPart = s.flip < 0 ? ' scaleX(-1)' : '';
+      let rotPart = '';
+      if (s.kind === 'star') {
+        const starRot = s.rot + Math.sin(z * 0.55 + s.seed) * 7.5;
+        rotPart = ` rotate(${starRot.toFixed(2)}deg)`;
+      }
+
+      item.lastY = y;
+      item.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)${flipPart}${rotPart}`;
+    }
+  }
 
   function preloadPhoto(index) {
     if (index < 0 || index >= photos.length || preloaded.has(index)) return;
@@ -1356,6 +1780,7 @@
     const corridorReveal = smoothstep(clamp((z - 0.08) / 0.65, 0, 1));
     const ornamentFade = smoothstep(clamp(z / 0.50, 0, 1));
     const chapterClearance = evalChapterClearance(z);
+    renderSky(rawScroll, z);
     renderCorridor(z, corridorReveal);
 
     if (z < 1.38) {
@@ -1705,7 +2130,13 @@
    * ------------------------------------------------------------------------ */
   function measure() {
     positionTimelineTrack();
-    if (!animated || !stage || !stageWindow) return;
+    if (!animated || !stage || !stageWindow) {
+      if (!animated) {
+        isMobile = (window.innerWidth || 1280) < 820;
+        sizeSkyBackdrop(true);
+      }
+      return;
+    }
 
     stageW = stage.offsetWidth;
     stageH = stage.offsetHeight;
@@ -1714,6 +2145,7 @@
 
     windowW = stageWindow.offsetWidth || stageW;
     windowH = stageWindow.offsetHeight || stageH;
+    sizeSkyBackdrop(false);
 
     // Measure opening portrait inside its exact opening cover slot
     coverSlot.style.height = '';
@@ -1842,6 +2274,9 @@
 
       staticAlbum.hidden = false;
       buildStaticAlbum();
+      isMobile = (window.innerWidth || 1280) < 820;
+      if (skyPaperTrack) skyPaperTrack.style.transform = '';
+      sizeSkyBackdrop(true);
       positionTimelineTrack();
       renderTimelineAndReply();
     }
@@ -1910,6 +2345,7 @@
    * ------------------------------------------------------------------------ */
   window.brentGallery = {
     getState() {
+      const nearCloud = skyActorItems.find(item => item.spec.id === 'near-1');
       return {
         animated,
         isMobile,
@@ -1920,6 +2356,10 @@
         lightboxOpen,
         lightboxIndex,
         scrollY: window.scrollY,
+        skyScrollPx: Number(lastSkyScroll.toFixed(1)),
+        skyPaperOffsetPx: Number(lastPaperOffset.toFixed(1)),
+        skyActorCount: skyActorItems.length,
+        nearCloudY: nearCloud ? Number(nearCloud.lastY.toFixed(1)) : null,
       };
     },
     getMarkers() {
