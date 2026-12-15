@@ -24,121 +24,193 @@
   </header>
 
   <main id="main">
-    <!-- 1. Opening Hero: name stays still while the framed portrait reveals top to bottom -->
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="small-rule" aria-hidden="true"></span> Holy Christening &amp; First Birthday</p>
-          <h1 id="hero-title">Brent Raven <br>C. Gutlay<br><em>is turning one.</em></h1>
-          <p class="hero-date"><time datetime="2026-12-19T09:00:00+08:00">Saturday, December 19, 2026</time> · St. Isidore Parish &amp; Coffee Press</p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="/rsvp">RSVP <span aria-hidden="true">↗</span></a>
-            <a class="btn btn-secondary" href="#event-details">Event details <span aria-hidden="true">↓</span></a>
+    <!-- 1-3. Scroll-Driven First-Year Gallery Passage -> Destination -> Live Countdown -->
+    <section id="gallery-passage" class="gallery-passage" aria-label="Brent Raven’s first-year photo gallery">
+      <div class="gallery-stage" id="gallery-stage">
+        <div class="stage-window" id="stage-window">
+          <!-- Warm ivory architectural hallway backdrop (animated mode) -->
+          <div class="corridor" id="corridor" aria-hidden="true">
+            <svg class="corridor-svg" viewBox="0 0 1200 720" preserveAspectRatio="none" focusable="false">
+              <line x1="0" y1="0" x2="492" y2="274" />
+              <line x1="1200" y1="0" x2="708" y2="274" />
+              <line x1="1200" y1="720" x2="708" y2="414" />
+              <line x1="0" y1="720" x2="492" y2="414" />
+              <line x1="390" y1="0" x2="562" y2="274" class="corridor-guide" />
+              <line x1="810" y1="0" x2="638" y2="274" class="corridor-guide" />
+              <line x1="390" y1="720" x2="562" y2="414" class="corridor-guide" />
+              <line x1="810" y1="720" x2="638" y2="414" class="corridor-guide" />
+              <rect x="492" y="274" width="216" height="140" class="corridor-mouth" />
+            </svg>
+            <div class="corridor-rib"></div>
+            <div class="corridor-rib"></div>
+            <div class="corridor-rib"></div>
+            <div class="corridor-rib"></div>
           </div>
-          <a class="browse-link" href="#gallery"><span class="circle" aria-hidden="true">↓</span>Browse all 39 family photos</a>
-        </div>
 
-        <div class="hero-portrait-col">
-          <div class="print-wrap">
-            <figure class="print hero-reveal">
-              <span class="tape" aria-hidden="true"></span>
-              <div class="wipe-mask">
-                <img
-                  src="photos/brent-34.webp"
-                  srcset="photos/brent-34-small.webp 800w, photos/brent-34.webp 1920w"
-                  sizes="(max-width: 720px) 84vw, 42vw"
-                  width="1920"
-                  height="1280"
-                  fetchpriority="high"
-                  alt="Brent in a blue shirt and backwards cap, resting both hands on a white block."
-                >
+          <!-- Oversized editorial chapter titles in open gallery clearings -->
+          <div class="chapter-layer" id="chapter-layer" aria-hidden="true">
+            <div class="chapter-card" id="chapter-card">
+              <p class="chapter-kicker" id="chapter-kicker"></p>
+              <p class="chapter-title" id="chapter-title"></p>
+              <span class="chapter-rule"></span>
+              <p class="chapter-sub" id="chapter-sub"></p>
+            </div>
+          </div>
+
+          <!-- Horizontal filmstrip gallery wall rail -->
+          <div class="rail-backdrop" id="rail-backdrop" aria-hidden="true">
+            <div class="rail-band">
+              <span class="rail-label">Studio Contact Strip · 08 — 12</span>
+            </div>
+          </div>
+
+          <!-- Keepsake album table mat -->
+          <div class="stack-backdrop" id="stack-backdrop" aria-hidden="true">
+            <div class="stack-mat">
+              <span class="stack-label">Keepsake Prints · 13 — 17</span>
+            </div>
+          </div>
+
+          <!-- Open family-album spread paper backdrop & spine -->
+          <div class="spread-backdrop" id="spread-backdrop" aria-hidden="true">
+            <div class="spread-sheet">
+              <span class="spread-crease"></span>
+              <span class="spread-sheet-label">Family Album Spread</span>
+            </div>
+          </div>
+
+          <!-- Standing Portrait Triptych gallery plaque -->
+          <div class="triptych-backdrop" id="triptych-backdrop" aria-hidden="true">
+            <div class="triptych-plaque">
+              <span class="triptych-label">Standing Tall · Full-Length Triptych</span>
+            </div>
+          </div>
+
+          <!-- Opening Hero Composition -->
+          <div class="cover" id="cover">
+            <div class="wrap cover-grid">
+              <div class="cover-copy" id="cover-copy">
+                <p class="eyebrow"><span class="small-rule" aria-hidden="true"></span> Holy Christening &amp; First Birthday</p>
+                <h1 id="hero-title">Brent Raven <br>C. Gutlay<br><em>is turning one.</em></h1>
+                <p class="hero-date"><time datetime="2026-12-19T09:00:00+08:00">Saturday, December 19, 2026</time> · St. Isidore Parish &amp; Coffee Press</p>
+                <div class="hero-actions">
+                  <a class="btn btn-primary" href="/rsvp">RSVP <span aria-hidden="true">↗</span></a>
+                  <a class="btn btn-secondary" href="#event-details">Event details <span aria-hidden="true">↓</span></a>
+                </div>
+                <a class="scroll-cue" id="scroll-cue" href="#gallery-walk"><span class="circle" aria-hidden="true">↓</span>Scroll to walk his first year</a>
               </div>
-            </figure>
-            <span class="seal" aria-hidden="true"><i>1</i></span>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- 2. Live Countdown to Saturday, December 19, 2026 at 9:00 AM Philippine Time -->
-    <section id="countdown-section" class="band countdown-band" aria-labelledby="countdown-heading">
-      <div class="wrap countdown-inner">
-        <p class="eyebrow eyebrow-center"><span class="small-rule" aria-hidden="true"></span> Save the date</p>
-        <h2 id="countdown-heading" class="countdown-lead">Counting down to Brent Raven’s big day</h2>
-
-        <div id="countdown-timer" class="countdown-grid" aria-label="Time remaining until ceremony">
-          <div class="unit">
-            <span class="unit-num" id="cd-days">00</span>
-            <span class="unit-label">Days</span>
-          </div>
-          <span class="unit-sep" aria-hidden="true">:</span>
-          <div class="unit">
-            <span class="unit-num" id="cd-hours">00</span>
-            <span class="unit-label">Hours</span>
-          </div>
-          <span class="unit-sep" aria-hidden="true">:</span>
-          <div class="unit">
-            <span class="unit-num" id="cd-minutes">00</span>
-            <span class="unit-label">Minutes</span>
-          </div>
-          <span class="unit-sep" aria-hidden="true">:</span>
-          <div class="unit">
-            <span class="unit-num" id="cd-seconds">00</span>
-            <span class="unit-label">Seconds</span>
-          </div>
-        </div>
-
-        <div id="countdown-status" class="countdown-status" role="status" aria-live="polite" hidden>
-          <p class="status-title" id="countdown-status-title"></p>
-          <p class="status-note" id="countdown-status-note"></p>
-        </div>
-
-        <p class="countdown-meta" id="countdown-meta">Saturday, December 19, 2026 · 9:00 AM Philippine Time (UTC+8)</p>
-      </div>
-    </section>
-
-    <!-- 3. Facing-Page Candid Spread: two candids settle like open family album pages -->
-    <section class="spread-section" aria-label="Candid family album spread">
-      <div class="wrap">
-        <div class="spread-book" data-reveal-group>
-          <figure class="spread-page spread-left" data-reveal-item>
-            <div class="print-frame">
-              <img
-                src="photos/brent-13.webp"
-                srcset="photos/brent-13-small.webp 800w, photos/brent-13.webp 1920w"
-                sizes="(max-width: 720px) 88vw, 42vw"
-                width="1920"
-                height="1280"
-                loading="lazy"
-                decoding="async"
-                style="object-position: 54% 39%"
-                alt="Brent laughing and looking toward the camera in his small white chair."
-              >
+              <div class="cover-slot-col">
+                <div class="cover-slot" id="cover-slot">
+                  <div class="print-wrap" id="cover-print">
+                    <figure class="print">
+                      <span class="tape" id="cover-tape" aria-hidden="true"></span>
+                      <button
+                        type="button"
+                        class="photo-trigger cover-photo-trigger"
+                        data-photo-index="0"
+                        aria-label="Inspect photograph 01 of 39: Brent in a backwards cap, resting both hands on a white block"
+                      >
+                        <img
+                          src="photos/brent-34.webp"
+                          srcset="photos/brent-34-small.webp 800w, photos/brent-34.webp 1920w"
+                          sizes="(max-width: 720px) 84vw, 44vw"
+                          width="1920"
+                          height="1280"
+                          fetchpriority="high"
+                          alt="Brent in a backwards cap, resting both hands on a white block"
+                        >
+                        <span class="zoom-badge" aria-hidden="true">Expand</span>
+                      </button>
+                    </figure>
+                    <span class="seal" id="cover-seal" aria-hidden="true"><i>1</i></span>
+                  </div>
+                </div>
+              </div>
             </div>
-          </figure>
+          </div>
 
-          <div class="spread-spine" aria-hidden="true"></div>
+          <!-- Scrubbed 3D Gallery Frames -->
+          <div class="frames" id="gallery-frames"></div>
 
-          <figure class="spread-page spread-right" data-reveal-item>
-            <div class="print-frame">
-              <img
-                src="photos/brent-18.webp"
-                srcset="photos/brent-18-small.webp 800w, photos/brent-18.webp 1920w"
-                sizes="(max-width: 720px) 88vw, 42vw"
-                width="1920"
-                height="1280"
-                loading="lazy"
-                decoding="async"
-                style="object-position: 52% 32%"
-                alt="Brent raising one arm high above his head."
-              >
+          <!-- Gently traveling caption beneath the stationary full-width favorite portrait -->
+          <div class="feature-caption-layer" id="feature-caption-layer" aria-hidden="true">
+            <div class="feature-caption-card" id="feature-caption-card">
+              <p class="feature-caption-kicker">Favorite Portrait · 37 / 39</p>
+              <p class="feature-caption-text">One little year of bright eyes, big laughs, and tiny hands learning the world.</p>
             </div>
-          </figure>
+          </div>
+
+          <!-- Gallery Destination in the distance -->
+          <div class="destination-layer" id="destination-layer" aria-hidden="true">
+            <div class="destination-card" id="destination-card">
+              <p class="destination-eyebrow"><span class="small-rule" aria-hidden="true"></span> Saturday, December 19, 2026 <span class="small-rule" aria-hidden="true"></span></p>
+              <p class="destination-title">Come celebrate <br><em>with us</em></p>
+            </div>
+          </div>
+
+          <!-- Reduced-Motion & Static Fallback Album (populated when scrub is disabled) -->
+          <div class="static-album" id="static-album" hidden></div>
         </div>
+
+        <!-- Subtle gallery folio bar -->
+        <div class="folio" id="gallery-folio" aria-hidden="true">
+          <div class="wrap folio-inner">
+            <span class="folio-label" id="folio-chapter">First Year Gallery</span>
+            <span class="folio-track"><i id="folio-progress"></i></span>
+            <span class="folio-hint">Tap any photo</span>
+            <span class="folio-counter">
+              <span class="digits" id="folio-digits"><span>01</span><span>02</span></span>
+              <span class="slash">/</span>
+              <span id="folio-total">39</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Resting Live Countdown to Saturday, December 19, 2026 at 9:00 AM Philippine Time -->
+        <section id="countdown-section" class="countdown-panel" aria-labelledby="countdown-heading">
+          <div class="wrap countdown-inner">
+            <p class="eyebrow eyebrow-center"><span class="small-rule" aria-hidden="true"></span> Save the date</p>
+            <h2 id="countdown-heading" class="countdown-lead">Counting down to Brent Raven’s big day</h2>
+
+            <div id="countdown-timer" class="countdown-grid" aria-label="Time remaining until ceremony">
+              <div class="unit">
+                <span class="unit-num" id="cd-days">00</span>
+                <span class="unit-label">Days</span>
+              </div>
+              <span class="unit-sep" aria-hidden="true">:</span>
+              <div class="unit">
+                <span class="unit-num" id="cd-hours">00</span>
+                <span class="unit-label">Hours</span>
+              </div>
+              <span class="unit-sep" aria-hidden="true">:</span>
+              <div class="unit">
+                <span class="unit-num" id="cd-minutes">00</span>
+                <span class="unit-label">Minutes</span>
+              </div>
+              <span class="unit-sep" aria-hidden="true">:</span>
+              <div class="unit">
+                <span class="unit-num" id="cd-seconds">00</span>
+                <span class="unit-label">Seconds</span>
+              </div>
+            </div>
+
+            <div id="countdown-status" class="countdown-status" role="status" aria-live="polite" hidden>
+              <p class="status-title" id="countdown-status-title"></p>
+              <p class="status-note" id="countdown-status-note"></p>
+            </div>
+
+            <p class="countdown-meta" id="countdown-meta">Saturday, December 19, 2026 · 9:00 AM Philippine Time (UTC+8)</p>
+            <a class="countdown-next" href="#event-details">Continue to event details <span aria-hidden="true">↓</span></a>
+          </div>
+        </section>
       </div>
+
+      <div id="gallery-walk" class="gallery-walk-anchor" tabindex="-1" aria-hidden="true"></div>
+      <ol class="sr-only" id="photo-descriptions" aria-label="Photographs in album order"></ol>
     </section>
 
-    <!-- 4. Event Details: Two-stop timeline with scroll-drawn connector, stationary QR codes & verified map links -->
+    <!-- 4. Choreographed Event Details: Two-Stop Timeline with Scroll-Drawn Fine Connecting Line -->
     <section id="event-details" class="band details-band" tabindex="-1" aria-labelledby="details-title">
       <div class="wrap">
         <header class="section-head">
@@ -148,14 +220,14 @@
         </header>
 
         <div class="timeline" id="event-timeline">
-          <div class="timeline-track" aria-hidden="true">
+          <div class="timeline-track" id="timeline-track" aria-hidden="true">
             <span class="timeline-track-base"></span>
             <span class="timeline-track-fill" id="timeline-fill"></span>
           </div>
 
-          <article class="stop-card" data-stop>
+          <article class="stop-card" data-stop="0">
             <div class="stop-rail" aria-hidden="true">
-              <span class="stop-dot"></span>
+              <span class="stop-dot is-reached" id="stop-dot-0"></span>
               <span class="stop-dash"></span>
             </div>
             <div class="stop-body">
@@ -184,9 +256,9 @@
             </div>
           </article>
 
-          <article class="stop-card" data-stop>
+          <article class="stop-card" data-stop="1">
             <div class="stop-rail" aria-hidden="true">
-              <span class="stop-dot"></span>
+              <span class="stop-dot" id="stop-dot-1"></span>
               <span class="stop-dash"></span>
             </div>
             <div class="stop-body">
@@ -218,31 +290,7 @@
       </div>
     </section>
 
-    <!-- 5. Quiet Full-Width Favorite Portrait with Caption Underneath -->
-    <section class="feature-section" aria-label="Featured portrait of Brent Raven">
-      <div class="wrap">
-        <figure class="feature-figure">
-          <div class="feature-frame">
-            <img
-              src="photos/brent-37.webp"
-              srcset="photos/brent-37-small.webp 800w, photos/brent-37.webp 1920w"
-              sizes="(max-width: 720px) 92vw, 88vw"
-              width="1920"
-              height="1280"
-              loading="lazy"
-              decoding="async"
-              style="object-position: 48% 40%"
-              alt="A close-up of Brent laughing in his backwards black cap and sky-blue collared shirt."
-            >
-          </div>
-          <figcaption class="feature-caption" data-reveal-once>
-            One little year of bright eyes, big laughs, and tiny hands learning the world.
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <!-- 6. Dedicated Godparents Section (Ninong & Ninang side-by-side on desktop, stacked on phones) -->
+    <!-- Godparents Section (Ninong & Ninang side-by-side on desktop, stacked on phones) -->
     <section id="godparents" class="band godparents-band" aria-labelledby="godparents-title">
       <div class="wrap">
         <header class="section-head section-head-center">
@@ -257,7 +305,7 @@
             <ul class="godparent-list">
               <li>Benedict Ian Canzana</li>
               <li>Arwin Sanchez</li>
-              <li>Joel Villabrosa</li>
+              <li>Joel Villarosa</li>
               <li>Reynier Jordan</li>
               <li>Donald Jake Valencia</li>
               <li>Don Rosco Ardiente</li>
@@ -273,7 +321,7 @@
             <h3>Ninang</h3>
             <ul class="godparent-list">
               <li>Maria Fe Villegas</li>
-              <li>Bona Precious Ramos</li>
+              <li>Bona Preciosa Ramos</li>
               <li>Veronica Eizel Villafuerte</li>
               <li>Princess Dee Maniquez</li>
             </ul>
@@ -282,7 +330,7 @@
       </div>
     </section>
 
-    <!-- 7. Gift Guide & Semi-Casual Dress Code with Fabric-Like Swatches -->
+    <!-- Gift Guide & Semi-Casual Dress Code with Fabric-Like Swatches -->
     <section id="guide" class="guide-section" aria-labelledby="guide-title">
       <div class="wrap">
         <h2 id="guide-title" class="sr-only">Gift guide and dress code</h2>
@@ -316,66 +364,38 @@
       </div>
     </section>
 
-    <!-- 8. Interactive 39-Photo Family Album Gallery (Crossfade on Next / Previous) -->
-    <section id="gallery" class="band gallery-band" tabindex="-1" aria-labelledby="gallery-title">
-      <div class="wrap">
-        <header class="gallery-header">
-          <div>
-            <p class="eyebrow"><span class="small-rule" aria-hidden="true"></span> Family photo album</p>
-            <h2 id="gallery-title">Brent’s first year in portraits</h2>
-          </div>
-          <p class="gallery-counter" aria-live="polite">
-            <span id="gallery-current">01</span>
-            <span class="slash" aria-hidden="true">/</span>
-            <span id="gallery-total">39</span>
-          </p>
-        </header>
-
-        <div class="gallery-viewer" id="gallery-viewer" tabindex="0" aria-roledescription="carousel" aria-label="Brent Raven's 39 first-year portraits. Use Previous and Next buttons or Left and Right arrow keys.">
-          <div class="gallery-mat">
-            <div class="gallery-stage">
-              <img class="gallery-layer is-active" id="gallery-img-a" src="photos/brent-34.webp" alt="Brent in a backwards cap, resting both hands on a white block">
-              <img class="gallery-layer" id="gallery-img-b" alt="" aria-hidden="true">
-            </div>
-          </div>
-
-          <div class="gallery-controls">
-            <button type="button" class="btn btn-gallery" id="gallery-prev" aria-label="Previous photograph">
-              <span aria-hidden="true">←</span> Previous
-            </button>
-            <p class="gallery-caption" id="gallery-caption" aria-live="polite" hidden></p>
-            <button type="button" class="btn btn-gallery" id="gallery-next" aria-label="Next photograph">
-              Next <span aria-hidden="true">→</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="thumb-rail" id="gallery-thumbs" role="list" aria-label="Jump to photograph"></div>
-      </div>
-    </section>
-
-    <!-- 9. Closing Stationery Reply Card leading to /rsvp -->
+    <!-- 5. Personal Stationery Reply Card with Final Portrait Beside the Question -->
     <section id="party" class="rsvp-band" tabindex="-1" aria-labelledby="invite-title">
       <div class="wrap rsvp-wrap">
-        <div class="reply-card">
-          <div class="reply-portrait">
-            <img
-              src="photos/brent-13-small.webp"
-              srcset="photos/brent-13-small.webp 800w, photos/brent-13.webp 1920w"
-              sizes="140px"
-              width="1920"
-              height="1280"
-              loading="lazy"
-              decoding="async"
-              style="object-position: 52% 40%"
-              alt="Brent laughing and looking toward the camera."
+        <div class="reply-card" id="reply-card">
+          <figure class="reply-portrait" id="reply-portrait">
+            <button
+              type="button"
+              class="photo-trigger reply-photo-trigger"
+              data-photo-index="38"
+              aria-label="Inspect photograph 39 of 39: Brent peeking around a tall white block"
             >
+              <img
+                src="photos/brent-39.webp"
+                srcset="photos/brent-39-small.webp 800w, photos/brent-39.webp 1920w"
+                sizes="(max-width: 720px) 84vw, 340px"
+                width="1920"
+                height="1280"
+                loading="lazy"
+                decoding="async"
+                style="object-position: 54% 34%"
+                alt="Brent peeking around a tall white block"
+              >
+            </button>
+          </figure>
+
+          <div class="reply-copy">
+            <p class="eyebrow"><span class="small-rule" aria-hidden="true"></span> Kindly reply</p>
+            <h2 id="invite-title">Will you join us for Brent’s special day?</h2>
+            <p class="reply-date"><time datetime="2026-12-19">Saturday, December 19, 2026</time></p>
+            <p class="reply-venues">9:00 AM St. Isidore Parish, Lucena City · 11:00 AM Coffee Press</p>
+            <a class="btn btn-rsvp-main" href="/rsvp">RSVP for Brent’s celebration <span aria-hidden="true">↗</span></a>
           </div>
-          <p class="eyebrow eyebrow-center"><span class="small-rule" aria-hidden="true"></span> Kindly reply</p>
-          <h2 id="invite-title">Will you join us for Brent’s special day?</h2>
-          <p class="reply-date"><time datetime="2026-12-19">Saturday, December 19, 2026</time></p>
-          <p class="reply-venues">9:00 AM St. Isidore Parish, Lucena City · 11:00 AM Coffee Press</p>
-          <a class="btn btn-rsvp-main" href="/rsvp">RSVP for Brent’s celebration <span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </section>
@@ -387,5 +407,32 @@
       <a class="footer-top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
     </div>
   </footer>
+
+  <!-- Closer-View Photo Lightbox Dialog -->
+  <dialog id="photo-lightbox" class="lightbox" aria-labelledby="lightbox-counter">
+    <div class="lightbox-shell" id="lightbox-shell">
+      <header class="lightbox-bar">
+        <p class="lightbox-counter" id="lightbox-counter">01 / 39</p>
+        <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close photograph view">
+          Close <span aria-hidden="true">×</span>
+        </button>
+      </header>
+
+      <div class="lightbox-stage" id="lightbox-stage">
+        <button type="button" class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Previous photograph">
+          <span aria-hidden="true">←</span>
+        </button>
+        <figure class="lightbox-figure">
+          <div class="lightbox-mat">
+            <img id="lightbox-img" src="" alt="">
+          </div>
+          <figcaption class="lightbox-caption" id="lightbox-caption"></figcaption>
+        </figure>
+        <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Next photograph">
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>

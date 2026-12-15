@@ -46,6 +46,9 @@ async function handle(request) {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return new Response('Method unavailable', { status: 405 });
   }
+  if (url.pathname === '/favicon.ico') {
+    return new Response(null, { status: 204 });
+  }
   const asset = publicFiles.get(url.pathname) ??
     (/^\/photos\/[\w.-]+\.webp$/i.test(url.pathname) && [url.pathname.slice(1), 'image/webp']);
   if (!asset) return new Response('Page unavailable', { status: 404 });
